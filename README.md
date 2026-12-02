@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="https://raw.githubusercontent.com/arcbase-org/arc-ui/main/docs/arcui-banner.jpg" alt="La scritta arc UI sulle Dolomiti al tramonto" width="100%">
+  <img src="https://raw.githubusercontent.com/justapps-it/justUi/main/docs/arcui-banner.jpg" alt="La scritta just UI sulle Dolomiti al tramonto" width="100%">
 </p>
 
-# arc UI
+# just UI
 
 Componenti React in vetro per interfacce web: finestre e split window, sidebar con navigazione "corner game", bottoni connessi, liste a fisarmonica, avvisi, drawer e widget della dashboard in stile iOS.
 
@@ -10,12 +10,16 @@ Un progetto open source di ArcBase, sostenuto da [ticly](https://www.ticly.it).
 
 <a href="https://buymeacoffee.com/arcbase"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Offrici un caffè su Buy Me a Coffee" height="48"></a>
 
-> **Aggiornamento Dolomiti (0.1).** Le Dolomiti fanno da sfondo alle finestre e alle anteprime: le abbiamo scelte perché arc UI vuole essere una boccata d'aria fresca per le interfacce, proprio come le Dolomiti.
+> **Aggiornamento Dolomiti (0.1).** Le Dolomiti fanno da sfondo alle finestre e alle anteprime: le abbiamo scelte perché just UI vuole essere una boccata d'aria fresca per le interfacce, proprio come le Dolomiti.
+
+## ArcScript per just UI
+
+Non solo React: [ArcScript](https://github.com/arcbase-org/ArcScript) è il linguaggio che usa gli stessi componenti (`button`, `group`, `card`, `split`, `item`, `panel`, `search`, `pill`) per creare app native per Windows, macOS e Linux.
 
 ## Installazione
 
 ```bash
-npm install @arcbaseorg/ui
+npm install github:justapps-it/justUi
 ```
 
 Richiede React 19 e Next.js 15 o successivo. Non serve Tailwind.
@@ -26,7 +30,7 @@ Importa gli stili una volta, nel layout principale:
 
 ```tsx
 // app/layout.tsx
-import "@arcbaseorg/ui/styles.css"
+import "@justapps-it/ui/styles.css"
 ```
 
 Gli sfondi predefiniti sono foto delle Dolomiti servite dal tuo sito: metti `dolomiti-default.jpg` nella cartella `public/`, oppure passa uno sfondo tuo con la prop `wallpaper` di `DesktopViewport` e `SplitWindow`.
@@ -41,7 +45,7 @@ Una pagina di accesso con la split window:
 "use client"
 
 import { KeyRound, Mail } from "lucide-react"
-import { SplitWindow, Logo, PanelHero, FeatureList, FeatureRow, FormHeader, Field, Input, PasswordInput, Button, Divider } from "@arcbaseorg/ui"
+import { SplitWindow, Logo, PanelHero, FeatureList, FeatureRow, FormHeader, Field, Input, PasswordInput, Button, Divider } from "@justapps-it/ui"
 
 export default function Accesso() {
   return (
@@ -75,7 +79,7 @@ export default function Accesso() {
 Bottoni connessi e liste:
 
 ```tsx
-import { ButtonGroup, ButtonGroupItem, List, ListItem, Price, Tag, Button, CheckList } from "@arcbaseorg/ui"
+import { ButtonGroup, ButtonGroupItem, List, ListItem, Price, Tag, Button, CheckList } from "@justapps-it/ui"
 
 <ButtonGroup orientation="horizontal" defaultValue="mese">
   <ButtonGroupItem value="mese">Mese</ButtonGroupItem>
@@ -102,17 +106,67 @@ import { ButtonGroup, ButtonGroupItem, List, ListItem, Price, Tag, Button, Check
 
 **Stati e pannelli** — `Alert`, `Notice`, `StatusPill`, `HealthBar`, `Divider`, `Spinner`, `SearchBar`, `OverviewEmptyState`, `Drawer`, `DrawerHeader`, `DrawerSectionTitle`, `BottomSheet`, `BackupCodes`, `Standby`.
 
+**Pannello laterale** — `SidePanel` con `useSidePanel` e `useCompactLayout`: per vedere o modificare un contenuto senza cambiare pagina. Su desktop entra da destra dentro `AppWindow`, sul telefono diventa un bottom sheet; Esc lo chiude e le azioni restano in fondo.
+
+```tsx
+const panel = useSidePanel<Servizio>()
+
+<AppWindow {...panel.windowProps}>
+  <Sidebar>…</Sidebar>
+  <MainContent {...panel.mainProps}>
+    <ListItem title="Ticly Drive" onClick={() => panel.show(drive)} />
+  </MainContent>
+  <SidePanel open={panel.open} onClose={panel.close} title={panel.item?.nome} footer={<Button onClick={salva}>Salva</Button>}>
+    <Field label="Nome"><Input value={panel.item?.nome} onChange={…} /></Field>
+  </SidePanel>
+</AppWindow>
+```
+
 **Widget della dashboard** — `WidgetTile`, `WidgetContent`, `WidgetCustomizer`, `WidgetSquircle`, `InvertedCornerFillet`, `MaintenanceGuard`.
 
 **Dati e utilità** — `WALLPAPER_PRESETS`, `getWallpaperStyle`, `DEFAULT_DASHBOARD_WIDGETS`, `PLANS`, `AI_MODELS`, `hasTierAccess`, `GLASS_BLUR`.
 
 Tutti i componenti sono in TypeScript: l'editor mostra props e descrizioni.
 
+## Android (Jetpack Compose)
+
+In `android/` ci sono i componenti mobile in Kotlin, con le stesse forme, misure e curve del web: modulo `justui`, package `it.justapps.ui`, Android 8.0 (API 26) o successivo. Sono in anteprima e non ancora pubblicati su un repository Maven: per provarli aggiungi il modulo al tuo progetto.
+
+```kotlin
+// settings.gradle.kts
+include(":justui")
+project(":justui").projectDir = file("../justUi/android/justui")
+
+// app/build.gradle.kts
+dependencies { implementation(project(":justui")) }
+```
+
+```kotlin
+JustUi {
+    JustScreen(
+        header = { scrolled -> JustAppBar("Home", framed = scrolled, initial = "A") },
+        footer = { JustTabBar(tabs, selected = page, onSelect = { page = it }) },
+    ) {
+        JustList {
+            row("Spesa", subtitle = "Oggi", menu = listOf(JustAction("Elimina", danger = true) { … }))
+        }
+    }
+}
+```
+
+**Componenti** — `JustScreen`, `JustAppBar`, `JustTabBar` (schede, ricerca, selezione, `primaryAction`, `JustTabActivity`, `JustTabEditing`, `JustTabSteps`), `JustList` e `JustRowContent`, `JustSettingRow`, `JustSkeletonList`, `JustFab`, `JustMessageBar`, `JustUndoToast`, `JustSlideConfirm`, `JustCalendarHeader`, `JustMonthGrid`, `JustRangeCalendar`, `JustWeekRows`. Il font si passa a `JustUi(font = …)`; senza, usa quello di sistema.
+
+L'app di prova è in `android/sample`: `cd android && ./gradlew :sample:installDebug`.
+
+## Con l'AI
+
+Nella documentazione, alla voce **Con l'AI**, c'è un prompt da copiare per Claude o per Gemini: spiega all'assistente le regole di just UI ed elenca tutti i componenti, così il codice che scrive usa la libreria. Con Claude Code puoi incollarlo nel `CLAUDE.md` del progetto, con Gemini CLI nel `GEMINI.md`.
+
 ## Sviluppo
 
 ```bash
-git clone https://github.com/arcbase-org/arc-ui.git
-cd arc-ui
+git clone https://github.com/justapps-it/justUi.git
+cd justUi
 npm install
 npm run typecheck
 npm run build
@@ -122,7 +176,7 @@ La build genera `dist/` con il codice ESM, i tipi e `styles.css`. La documentazi
 
 ## Sostieni il progetto
 
-arc UI è gratuito e open source. Se ti è utile, [offrici un caffè su Buy Me a Coffee](https://buymeacoffee.com/arcbase): ci aiuta a continuare a svilupparlo.
+just UI è gratuito e open source. Se ti è utile, [offrici un caffè su Buy Me a Coffee](https://buymeacoffee.com/arcbase): ci aiuta a continuare a svilupparlo.
 
 ## Licenza
 

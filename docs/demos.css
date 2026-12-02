@@ -1,0 +1,116 @@
+/* Le anteprime dei componenti condivisi: solo i componenti, nessuna cornice da telefono */
+.ju-demo-box {
+  position: relative;
+  width: min(440px, 100%);
+  margin: 0 auto;
+  isolation: isolate;
+}
+
+/* Senza tab bar sotto, il tasto che si apre sta in fondo al riquadro */
+.ju-demo-box .ju-fab {
+  bottom: 14px;
+}
+
+.ju-demo-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: min(440px, 100%);
+  margin: 0 auto;
+}
+
+.ju-demo-stack .ju-demo-box {
+  width: 100%;
+}
+
+/* Una vista che scorre dentro l'anteprima */
+.ju-demo-scroll {
+  position: relative;
+  height: 440px;
+  margin: -40px -28px;
+  padding: 0 14px;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+
+.ju-demo-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.ju-demo-scroll .view-container {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 20px 0 40px;
+}
+
+.ju-demo-narrow {
+  width: min(420px, 100%);
+  margin: 0 auto;
+  color: #fff;
+  font-family: "Google Sans Flex", system-ui, sans-serif;
+}
+
+.ju-demo-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.ju-demo-choices {
+  display: flex;
+  gap: 3px;
+}
+
+.ju-demo-choices .ju-piece {
+  flex: 1;
+  height: 48px;
+  background: var(--ju-bar);
+  -webkit-backdrop-filter: var(--ju-bar-blur);
+  backdrop-filter: var(--ju-bar-blur);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.ju-demo-choices .ju-piece:hover {
+  background: rgba(40, 40, 47, 0.66);
+}
+
+.ju-demo-choices .ju-piece.is-active {
+  background: rgba(255, 255, 255, 0.24);
+}
+
+.ju-demo-choices .ju-piece:first-child {
+  border-radius: 28px 8px 8px 28px;
+}
+
+.ju-demo-choices .ju-piece:last-child {
+  border-radius: 8px 28px 28px 8px;
+}
+
+.ju-demo-choices .ju-piece.is-active {
+  border-radius: 28px;
+}
+
+/* Tanti bottoni: vanno a capo e sono tutti tondi */
+.ju-demo-choices.is-wrap {
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+  max-width: 560px;
+  margin-inline: auto;
+}
+
+.ju-demo-choices.is-wrap .ju-piece {
+  flex: 0 0 auto;
+  height: 42px;
+  padding: 0 18px;
+  border-radius: 21px;
+}
+
+/* La barra messaggi prende la larghezza del riquadro invece di uscirne */
+.doc-stage > .ju-message {
+  width: min(440px, 100%);
+}

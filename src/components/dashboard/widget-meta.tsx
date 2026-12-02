@@ -52,7 +52,10 @@ export const WIDGET_TINTS: Record<string, string> = {
   sessionInfo: APPLE_TINTS.teal,
 };
 
-/** Icona del widget su "squircle" colorato, come nelle Impostazioni di iOS */
+/**
+ * Icona del widget su "squircle" colorato, come nelle Impostazioni di iOS
+ * @deprecated Sconsigliato: continua a funzionare, ma non viene più aggiornato.
+ */
 export function WidgetSquircle({ id, size = 28 }: { id: string; size?: number }) {
   const Icon = WIDGET_ICONS[id] ?? Sparkles;
   return (

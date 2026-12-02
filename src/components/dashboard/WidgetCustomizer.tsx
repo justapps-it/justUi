@@ -45,6 +45,7 @@ interface WidgetCustomizerProps {
   onDone: () => void;
 }
 
+/** @deprecated Sconsigliato: continua a funzionare, ma non viene più aggiornato. */
 export function WidgetCustomizer({
   widgets,
   view,

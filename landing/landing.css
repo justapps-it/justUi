@@ -1,0 +1,2287 @@
+/*
+ * Landing di just UI: la pagina di un design system, fatta con la libreria.
+ * Lo stile dei componenti arriva da styles.css (la libreria); qui ci sono le
+ * sezioni della pagina e i pochi pezzi propri.
+ *
+ * Il fondo è l'inchiostro del marchio. Nella hero il marchio (3×3) fa da
+ * indice: ogni pezzo porta a una parte della libreria. Le foto Dolomiti
+ * compaiono dietro la pagina solo quando si arriva agli Sfondi.
+ */
+
+/* Allo, di Josh Puckett (SIL OFL 1.1): la versione variabile con gli angoli già ammorbiditi */
+@font-face {
+  font-family: "Allo";
+  src: url("assets/fonts/AlloVariableFriendly.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --lp-width: 1180px;
+  --lp-gutter: 24px;
+  --lp-mono: "DM Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --lp-glass-line: rgba(255, 255, 255, 0.12);
+  --lp-glass-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  /* Il vetro delle barre docked, come MobileHeaderBar quando la pagina scorre */
+  --lp-bar: rgba(22, 22, 26, 0.72);
+  --lp-bar-line: rgba(255, 255, 255, 0.08);
+  /* I colori del marchio */
+  --ju-ink: #141414;
+  --ju-cream: #f2efe6;
+  --ju-orange: #ff5a1f;
+  /* Il carattere: la libreria lo legge da --ju-font, il resto da --font-body */
+  --ju-font: "Allo", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-body: var(--ju-font);
+  --font-google-sans: "Allo";
+  color-scheme: dark;
+}
+
+body {
+  display: block;
+  min-height: 100vh;
+  background: var(--ju-ink);
+  font-family: var(--ju-font);
+}
+
+/* Tutta la pagina in Allo, anche i componenti che si portano dietro il loro carattere */
+.lp,
+.lp :where(button, input, textarea, select, h1, h2, h3, h4, p, span, a, li, label, div),
+.lp-standby,
+[data-ju-toaster] {
+  font-family: var(--ju-font);
+}
+
+/* ticly resta nel suo carattere */
+.lp .lp-ticly {
+  font-family: "Google Sans Flex", "Google Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+@keyframes lp-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Standby: l'orologio della libreria sopra l'inchiostro e le forme del marchio, a tutta pagina */
+.lp-standby {
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+  background:
+    radial-gradient(circle at 82% 22%, var(--ju-orange) 0 46px, transparent 47px),
+    radial-gradient(circle at 14% 80%, rgba(242, 239, 230, 0.08) 0 120px, transparent 121px),
+    var(--ju-ink);
+  animation: lp-fade-in 0.35s ease;
+}
+
+.lp-standby .standby-fullscreen-overlay {
+  width: 100%;
+  height: 100%;
+}
+
+/* ── Testi e pezzi comuni ── */
+.lp-text {
+  color: rgba(255, 255, 255, 0.65);
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+/* Il logo: mai stirato o schiacciato, in qualunque colonna flex */
+.lp-brand {
+  display: block;
+  flex: none;
+  width: auto;
+  height: 30px;
+}
+
+/* ── Barra in alto: come MobileHeaderBar, trasparente in cima e in vetro quando la pagina scorre ── */
+.lp-nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  padding: max(10px, env(safe-area-inset-top)) 0 10px;
+  background: transparent;
+  border-bottom: 1px solid transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  transition: background-color 0.25s ease, border-color 0.25s ease, -webkit-backdrop-filter 0.25s ease, backdrop-filter 0.25s ease;
+}
+
+.lp-nav.is-scrolled {
+  background: rgba(20, 20, 20, 0.72);
+  border-bottom-color: rgba(255, 255, 255, 0.08);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+}
+
+.lp-nav-inner {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 16px;
+  width: min(var(--lp-width), calc(100% - 2 * var(--lp-gutter)));
+  min-height: 44px;
+  margin: 0 auto;
+}
+
+.lp-nav-logo {
+  grid-column: 1;
+  justify-self: start;
+  transition: opacity 0.2s ease;
+}
+
+.lp-nav-logo:hover {
+  opacity: 0.75;
+}
+
+.lp-nav .lp-brand {
+  height: 30px;
+}
+
+/* Le finestre: il corner game della libreria, con la pillola su quella aperta */
+.lp-nav-links {
+  grid-column: 2;
+}
+
+.lp-nav .arc-corner-row__item {
+  padding: 0.55rem 1rem;
+  color: rgba(242, 239, 230, 0.72);
+  font-size: 0.86rem;
+  text-decoration: none;
+  background: transparent;
+}
+
+.lp-nav .arc-corner-row__item:hover {
+  color: var(--ju-cream);
+  background: rgba(242, 239, 230, 0.08);
+}
+
+.lp-nav-actions {
+  grid-column: 3;
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* GitHub (tondo) e Documentazione */
+.lp-nav-round,
+.lp-nav .lp-nav-cta {
+  height: 40px;
+  color: var(--ju-cream);
+  background: rgba(242, 239, 230, 0.06);
+  border: 1px solid rgba(242, 239, 230, 0.18);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease, background-color 0.25s ease, color 0.25s ease;
+}
+
+.lp-nav-round {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  border-radius: 50%;
+}
+
+.lp-nav .lp-nav-cta {
+  width: auto;
+  padding: 0 1.5rem;
+  font-size: 0.92rem;
+}
+
+.lp-nav-short {
+  display: none;
+}
+
+.lp-nav .lp-nav-round:hover,
+.lp-nav .lp-nav-cta:hover {
+  transform: translateY(-2px);
+  background: rgba(242, 239, 230, 0.12);
+  border-color: rgba(242, 239, 230, 0.36);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+}
+
+/* ── La pagina: sezioni una sotto l'altra, come i siti dei design system ── */
+.lp {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  overflow-x: clip;
+}
+
+.lp-main {
+  flex: 1 0 auto;
+  width: min(var(--lp-width), calc(100% - 2 * var(--lp-gutter)));
+  margin: 0 auto;
+}
+
+.lp-section {
+  position: relative;
+  isolation: isolate;
+  padding: 88px 0 24px;
+  scroll-margin-top: 24px;
+}
+
+.lp-window {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+}
+
+/* Il titolo di ogni sezione */
+.lp-head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  max-width: 720px;
+  margin-bottom: 28px;
+  text-shadow: 0 2px 24px rgba(0, 0, 0, 0.45);
+}
+
+.lp-eyebrow {
+  margin-bottom: 0.75rem;
+  padding: 4px 11px;
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-shadow: none;
+  background: rgba(16, 18, 26, 0.55);
+  border: 1px solid var(--lp-glass-line);
+  border-radius: 999px;
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  backdrop-filter: blur(16px) saturate(180%);
+}
+
+.lp-h2 {
+  color: #fff;
+  font-size: clamp(1.9rem, 3.6vw, 2.75rem);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+}
+
+.lp-lead {
+  margin-top: 0.8rem;
+  color: rgba(255, 255, 255, 0.82);
+  font-size: 1.05rem;
+  line-height: 1.6;
+}
+
+.lp-head-actions {
+  margin-top: 1.25rem;
+}
+
+/* ── Panoramica ── */
+.lp-section--hero {
+  padding-top: 0;
+}
+
+.lp-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) auto;
+  align-items: center;
+  gap: clamp(40px, 6vw, 88px);
+  min-height: min(88vh, 860px);
+  padding: 120px 0 56px;
+}
+
+.lp-hero-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.lp-hero-copy .lp-hero-actions,
+.lp-hero-copy .lp-hero-facts {
+  justify-content: flex-start;
+}
+
+/* Il marchio in grande: nove pezzi in griglia, come nel logo. Ogni pezzo porta a una parte di just UI */
+.lp-mark {
+  --cell: clamp(96px, 10.5vw, 136px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  margin: 0;
+  text-align: left;
+}
+
+.lp-mark-grid {
+  display: grid;
+  grid-template-columns: repeat(3, var(--cell));
+  grid-auto-rows: var(--cell);
+  gap: calc(var(--cell) * 0.18);
+}
+
+.lp-mark-piece,
+.lp-mark-dot {
+  --i: 0;
+  position: relative;
+  color: var(--ju-ink);
+  text-decoration: none;
+  animation: lp-piece-in 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--i) * 70ms) backwards;
+  transition:
+    transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1),
+    background-color 0.25s ease,
+    box-shadow 0.35s ease,
+    opacity 0.3s ease,
+    filter 0.3s ease;
+}
+
+.lp-mark-piece {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: calc(var(--cell) * 0.13);
+  border-radius: calc(var(--cell) * 0.14);
+  background: var(--ju-cream);
+}
+
+/* I due pezzi in basso: l'angolo esterno grande del marchio */
+/* Il testo sta in alto, lontano dalla curva */
+.lp-mark-piece.is-u-left,
+.lp-mark-piece.is-u-right {
+  justify-content: flex-start;
+  gap: calc(var(--cell) * 0.1);
+}
+
+.lp-mark-piece.is-u-left {
+  align-items: flex-end;
+  text-align: right;
+  border-bottom-left-radius: calc(var(--cell) * 0.86);
+}
+
+.lp-mark-piece.is-u-right {
+  border-bottom-right-radius: calc(var(--cell) * 0.86);
+}
+
+.lp-mark-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.lp-mark-text strong {
+  font-size: calc(var(--cell) * 0.12);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+
+.lp-mark-text small {
+  font-size: max(10px, calc(var(--cell) * 0.085));
+  line-height: 1.2;
+  opacity: 0.62;
+}
+
+/* Il punto arancione: l'inizio */
+.lp-mark-dot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  border-radius: 50%;
+  background: var(--ju-orange);
+  font-size: calc(var(--cell) * 0.13);
+  font-weight: 700;
+}
+
+/* Hover: il pezzo sotto il puntatore si alza e si illumina, gli altri si fanno indietro */
+.lp-mark-grid:has(> :hover, > :focus-visible) > :not(:hover, :focus-visible) {
+  opacity: 0.45;
+  filter: saturate(0.6);
+  transform: scale(0.95);
+}
+
+.lp-mark-piece:hover,
+.lp-mark-piece:focus-visible {
+  background: #fff;
+  transform: translateY(-6px) scale(1.05);
+  box-shadow: 0 18px 36px rgba(0, 0, 0, 0.38);
+}
+
+.lp-mark-piece > svg {
+  transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.25s ease;
+}
+
+.lp-mark-piece:hover > svg,
+.lp-mark-piece:focus-visible > svg {
+  color: var(--ju-orange);
+  transform: rotate(-10deg) scale(1.2);
+}
+
+.lp-mark-text strong {
+  transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.lp-mark-piece:hover .lp-mark-text strong,
+.lp-mark-piece:focus-visible .lp-mark-text strong {
+  transform: translateX(3px);
+}
+
+.lp-mark-piece.is-u-left:hover .lp-mark-text strong,
+.lp-mark-piece.is-u-left:focus-visible .lp-mark-text strong {
+  transform: translateX(-3px);
+}
+
+/* Il punto: un'onda arancione parte dal cerchio e la freccia scatta in avanti */
+.lp-mark-dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 2px solid var(--ju-orange);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.lp-mark-dot:hover,
+.lp-mark-dot:focus-visible {
+  background: #ff7a45;
+  transform: scale(1.08);
+}
+
+.lp-mark-dot:hover::after,
+.lp-mark-dot:focus-visible::after {
+  animation: lp-dot-wave 1.4s ease-out infinite;
+}
+
+.lp-mark-dot > svg {
+  transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.lp-mark-dot:hover > svg,
+.lp-mark-dot:focus-visible > svg {
+  transform: translate(3px, -3px) scale(1.15);
+}
+
+@keyframes lp-dot-wave {
+  from {
+    opacity: 0.8;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.45);
+  }
+}
+
+.lp-mark figcaption {
+  color: rgba(242, 239, 230, 0.55);
+  font: 500 0.72rem/1.3 var(--lp-mono);
+  letter-spacing: 0.04em;
+}
+
+@keyframes lp-piece-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.92);
+  }
+}
+
+/* Lo sfondo scelto negli Sfondi: dietro tutta la pagina, solo mentre il selettore si vede */
+.lp-pagebg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.6s ease;
+}
+
+.lp-pagebg.is-on {
+  opacity: 1;
+}
+
+.lp-hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 1.75rem;
+  padding: 6px 12px 6px 7px;
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 0.82rem;
+  background: rgba(16, 18, 26, 0.55);
+  border: 1px solid var(--lp-glass-line);
+  border-radius: 999px;
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  backdrop-filter: blur(16px) saturate(180%);
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.lp-hero-badge:hover {
+  background: rgba(16, 18, 26, 0.75);
+  transform: translateY(-1px);
+}
+
+.lp-hero-title {
+  color: #fff;
+  font-size: clamp(2.8rem, 7.4vw, 5.6rem);
+  font-weight: 700;
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+  text-shadow: 0 4px 40px rgba(0, 0, 0, 0.4);
+}
+
+.lp-hero-text {
+  max-width: 620px;
+  margin-top: 1.4rem;
+  color: rgba(255, 255, 255, 0.88);
+  font-size: clamp(1rem, 1.6vw, 1.18rem);
+  line-height: 1.6;
+  text-shadow: 0 2px 20px rgba(0, 0, 0, 0.5);
+}
+
+.lp-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 2rem;
+}
+
+.lp-install {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 100%;
+  margin-top: 1.25rem;
+  padding: 10px 12px 10px 18px;
+  color: #fff;
+  font-family: var(--lp-mono);
+  font-size: 0.88rem;
+  background: rgba(12, 14, 20, 0.62);
+  border: 1px solid var(--lp-glass-line);
+  border-radius: 999px;
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+  transition: background-color 0.2s ease;
+}
+
+.lp-install:hover {
+  background: rgba(12, 14, 20, 0.8);
+}
+
+/* I tre cerchi delle piattaforme sopra il comando */
+.lp-install-box {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  max-width: 100%;
+  margin-top: 1.5rem;
+}
+
+.lp-install-box .lp-install {
+  margin-top: 0;
+  animation: lp-fade-in 0.35s ease both;
+}
+
+.lp-platforms {
+  display: flex;
+  gap: 14px;
+}
+
+.lp-platform {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  color: rgba(255, 255, 255, 0.85);
+  font-family: inherit;
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.lp-platform-logo {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  color: #111;
+  background: var(--ju-cream, #f2efe6);
+  border: 2px solid transparent;
+  border-radius: 50%;
+  box-shadow: 0 0 0 0 rgba(255, 90, 31, 0);
+  transition:
+    transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1),
+    background-color 0.25s ease,
+    box-shadow 0.3s ease,
+    opacity 0.25s ease;
+}
+
+.lp-platform:hover .lp-platform-logo {
+  transform: translateY(-3px) scale(1.06);
+}
+
+/* Quella scelta: l'anello arancione */
+.lp-platform.is-on .lp-platform-logo {
+  box-shadow: 0 0 0 3px #111, 0 0 0 5px var(--ju-orange, #ff5a1f);
+}
+
+/* Spento: il pacchetto non c'è ancora */
+.lp-platform.is-soon {
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.lp-platform.is-soon .lp-platform-logo {
+  color: rgba(255, 255, 255, 0.5);
+  background: rgba(12, 14, 20, 0.62);
+  border-color: rgba(255, 255, 255, 0.16);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+}
+
+.lp-platform:focus-visible {
+  outline: none;
+}
+
+.lp-platform:focus-visible .lp-platform-logo {
+  outline: 2px solid #fff;
+  outline-offset: 4px;
+}
+
+.lp-install.is-soon {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.7);
+  font-family: var(--lp-mono);
+}
+
+.lp-install.is-soon:hover {
+  background: rgba(12, 14, 20, 0.62);
+}
+
+.lp-install code {
+  overflow: hidden;
+  font-family: inherit;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lp-install-prompt {
+  color: rgba(255, 255, 255, 0.45);
+  white-space: nowrap;
+}
+
+.lp-install-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  color: rgba(255, 255, 255, 0.75);
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 999px;
+}
+
+.lp-hero-facts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 22px;
+  margin-top: 2rem;
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 0.86rem;
+  list-style: none;
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.5);
+}
+
+.lp-hero-facts li {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+/* ── Fondamenta: una griglia a mattoncini di GlassPanel ── */
+.lp-bento {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.lp .lp-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  padding: 1.75rem;
+  border-radius: 10px;
+}
+
+.lp-tile--wide {
+  grid-column: span 2;
+}
+
+/* Il corner game anche qui: angoli esterni grandi, interni piccoli */
+.lp-bento > :nth-child(1) {
+  border-top-left-radius: 26px !important;
+}
+
+.lp-bento > :nth-child(2) {
+  border-top-right-radius: 26px !important;
+}
+
+.lp-bento > :nth-child(3) {
+  border-bottom-left-radius: 26px !important;
+}
+
+.lp-bento > :nth-child(4) {
+  border-bottom-right-radius: 26px !important;
+}
+
+.lp-tile-head h3 {
+  margin-top: 0.9rem;
+  color: #fff;
+  font-size: 1.15rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.lp-tile-head p {
+  margin-top: 0.35rem;
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+
+.lp-tile-icon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 11px;
+}
+
+.lp-tile code,
+.lp-card code {
+  color: rgba(255, 255, 255, 0.5);
+  font-family: var(--lp-mono);
+  font-size: 0.72rem;
+}
+
+/* Materiali: i tre vetri sopra un pezzo dello sfondo */
+.lp-glass-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  padding: 26px 18px;
+  background:
+    radial-gradient(circle at 78% 30%, var(--ju-orange) 0 26px, transparent 27px),
+    linear-gradient(135deg, transparent 0 44%, var(--ju-cream) 44% 64%, transparent 64%),
+    #2a2826;
+  border-radius: 18px;
+}
+
+.lp-glass {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 150px;
+  padding: 1rem;
+  border: 1px solid var(--lp-glass-line);
+  border-radius: 8px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.lp-glass:first-child {
+  border-radius: 20px 8px 8px 20px;
+}
+
+.lp-glass:last-child {
+  border-radius: 8px 20px 20px 8px;
+}
+
+.lp-glass strong {
+  margin-top: auto;
+  color: #fff;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.lp-glass span {
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 0.78rem;
+  line-height: 1.4;
+}
+
+.lp-glass--window {
+  background: rgba(16, 18, 26, 0.68);
+  -webkit-backdrop-filter: blur(32px) saturate(190%);
+  backdrop-filter: blur(32px) saturate(190%);
+}
+
+.lp-glass--bar {
+  background: rgba(22, 22, 26, 0.72);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+}
+
+.lp-glass--panel {
+  background: rgba(16, 18, 26, 0.85);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+
+/* Colori */
+.lp-swatches {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 12px;
+  list-style: none;
+}
+
+.lp-swatches li {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  column-gap: 10px;
+  align-items: center;
+}
+
+.lp-swatch {
+  grid-row: span 2;
+  width: 34px;
+  height: 34px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 10px;
+}
+
+.lp-swatch-name {
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+.lp-swatches code {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Tipografia */
+.lp-type {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.lp-type-hero {
+  display: flex;
+  align-items: baseline;
+  gap: 18px;
+  padding-bottom: 6px;
+  color: #fff;
+}
+
+.lp-type-aa {
+  font-size: 3.4rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+.lp-type-logo {
+  width: 52px;
+  height: 52px;
+}
+
+.lp-type-row {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.lp-type-row > span {
+  overflow: hidden;
+  color: #fff;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lp-type--view {
+  font-size: 2.2rem;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+
+.lp-type--form {
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.lp-type--body {
+  color: rgba(255, 255, 255, 0.65) !important;
+  font-size: 0.95rem;
+}
+
+.lp-type--label {
+  color: rgba(255, 255, 255, 0.5) !important;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+
+/* Forme */
+.lp-shapes {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: 28px;
+  align-items: center;
+}
+
+.lp-shapes {
+  flex: 1;
+}
+
+.lp-shape-stack > .modular-panel {
+  padding: 1rem 1.25rem;
+  color: #fff;
+  font-size: 0.92rem;
+  font-weight: 500;
+  border-radius: 6px;
+}
+
+.lp-shape-stack > .modular-panel:first-child {
+  border-radius: 22px 22px 6px 6px;
+}
+
+.lp-shape-stack > .modular-panel:last-child {
+  border-radius: 6px 6px 22px 22px;
+}
+
+.lp-radii code {
+  overflow: hidden;
+  font-size: 0.66rem !important;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lp-shape-side {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  min-width: 0;
+}
+
+.lp-shape-side .arc-corner-row {
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.lp-radii {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  list-style: none;
+}
+
+.lp-radii li {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 0.8rem;
+}
+
+.lp-radius {
+  width: 100%;
+  height: 54px;
+  margin-bottom: 6px;
+  background: rgba(255, 255, 255, 0.05);
+  border-top: 2px solid rgba(255, 255, 255, 0.6);
+  border-left: 2px solid rgba(255, 255, 255, 0.6);
+}
+
+/* ── Componenti: famiglie, galleria e banco di prova ── */
+.lp-families {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  list-style: none;
+  text-shadow: none;
+}
+
+.lp-families a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 8px 7px 12px;
+  color: #fff;
+  font-size: 0.84rem;
+  font-weight: 500;
+  background: rgba(16, 18, 26, 0.6);
+  border: 1px solid var(--lp-glass-line);
+  border-radius: 999px;
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  backdrop-filter: blur(16px) saturate(180%);
+  transition: background-color 0.2s ease;
+}
+
+.lp-families a:hover {
+  background: rgba(16, 18, 26, 0.8);
+}
+
+.lp-families small {
+  min-width: 22px;
+  padding: 1px 7px;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 0.72rem;
+  text-align: center;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 999px;
+}
+
+.lp-gallery {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 64px;
+}
+
+.lp-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: rgba(16, 18, 26, 0.68);
+  border: 1px solid var(--lp-glass-line);
+  border-radius: 22px;
+  box-shadow: var(--lp-glass-shadow);
+  -webkit-backdrop-filter: blur(32px) saturate(190%);
+  backdrop-filter: blur(32px) saturate(190%);
+  transition: border-color 0.2s ease, transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.lp-card:hover {
+  border-color: rgba(255, 255, 255, 0.24);
+  transform: translateY(-3px);
+}
+
+.lp-card:focus-within {
+  outline: 2px solid rgba(255, 255, 255, 0.9);
+  outline-offset: 3px;
+}
+
+/* L'anteprima: il componente vero, rimpicciolito, su un piano a puntini */
+.lp-card-preview {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 210px;
+  margin: 8px 8px 0;
+  overflow: hidden;
+  background: radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px) 0 0 / 16px 16px, rgba(0, 0, 0, 0.18);
+  border-radius: 15px 15px 6px 6px;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Con zoom la larghezza al 100% è già quella rimpicciolita: dentro ci sono circa 510px veri */
+.lp-card-zoom {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  zoom: 0.72;
+  padding: 18px;
+}
+
+.lp-card-zoom > * {
+  max-width: 100%;
+}
+
+/* I componenti alti partono dall'alto, come nel banco di prova */
+.lp-card-preview--start {
+  place-items: start center;
+}
+
+.lp-card-preview .lp-stage-note {
+  display: none;
+}
+
+.lp-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px 18px 18px;
+}
+
+.lp-card-group {
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.lp-card h3 {
+  color: #fff;
+  font-size: 1.05rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+/* Il link si allarga a tutta la scheda */
+.lp-card-link {
+  color: inherit;
+  outline: none;
+}
+
+.lp-card-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.lp-card p {
+  overflow: hidden;
+  color: rgba(255, 255, 255, 0.55);
+  font-family: var(--lp-mono);
+  font-size: 0.72rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lp-card-try {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  color: #000;
+  font-size: 0.75rem;
+  font-weight: 600;
+  background: #fff;
+  border-radius: 999px;
+  opacity: 0;
+  transform: translateY(-4px);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.lp-card:hover .lp-card-try,
+.lp-card:focus-within .lp-card-try {
+  opacity: 1;
+  transform: none;
+}
+
+.lp-banco {
+  scroll-margin-top: 84px;
+}
+
+/* ── Open source: tre passaggi e due pannelli ── */
+/* Installa e importa a sinistra, uno sopra l'altro; il codice a destra */
+.lp-steps {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+  gap: 10px;
+}
+
+.lp-steps > :last-child {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+}
+
+.lp .lp-step,
+.lp .lp-oss-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  min-width: 0;
+  padding: 1.6rem;
+  border-radius: 10px;
+}
+
+.lp-steps > :first-child {
+  border-top-left-radius: 26px !important;
+}
+
+.lp-steps > :nth-child(2) {
+  border-bottom-left-radius: 26px !important;
+}
+
+.lp-oss > :first-child {
+  border-top-left-radius: 26px !important;
+  border-bottom-left-radius: 26px !important;
+}
+
+.lp-steps > :last-child,
+.lp-oss > :last-child {
+  border-top-right-radius: 26px !important;
+  border-bottom-right-radius: 26px !important;
+}
+
+/* Il banco di prova, sotto la galleria */
+.lp-subhead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 24px;
+  margin-bottom: 16px;
+  text-shadow: 0 2px 24px rgba(0, 0, 0, 0.45);
+}
+
+.lp-subhead h3 {
+  color: #fff;
+  font-size: 1.6rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.lp-subhead p {
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 0.95rem;
+}
+
+.lp-step-n {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  color: #000;
+  font-size: 0.85rem;
+  font-weight: 700;
+  background: #fff;
+  border-radius: 999px;
+}
+
+.lp-step h3,
+.lp-oss-card h3 {
+  margin-top: 0.4rem;
+  color: #fff;
+  font-size: 1.15rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.lp-step p,
+.lp-oss-card > p {
+  margin-bottom: 0.6rem;
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+
+.lp-step .lp-code {
+  margin-top: 0;
+}
+
+.lp-oss {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.lp-oss-card > span:first-child {
+  align-self: flex-start;
+}
+
+.lp-oss-card h3 {
+  font-size: 1.5rem;
+}
+
+.lp-oss-card .modular-btn-primary {
+  align-self: flex-start;
+  margin-top: 0.75rem;
+}
+
+.lp-oss-card .lp-features {
+  gap: 6px;
+}
+
+.lp-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.lp-chip {
+  padding: 4px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.05);
+  color: rgba(255, 255, 255, 0.82);
+  font: 500 0.72rem/1.35 var(--lp-mono);
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.lp-chip:hover,
+.lp-chip:focus-visible {
+  border-color: rgba(255, 255, 255, 0.32);
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+  outline: none;
+}
+
+/* Il componente che corrisponde al nome: un contorno bianco, come lo sfondo scelto nel profilo */
+.lp-part {
+  display: contents;
+}
+
+.lp-spot {
+  outline: 2px solid rgba(255, 255, 255, 0.95) !important;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 7px rgba(255, 255, 255, 0.12), 0 0 32px rgba(255, 255, 255, 0.35) !important;
+}
+
+/* Sotto la barra gli angoli in alto della finestra diventano piccoli, come nel corner game */
+.lp-window .login-left-panel {
+  border-top-left-radius: 10px;
+}
+
+.lp-window .login-right-panel {
+  border-top-right-radius: 10px;
+}
+
+/* ── Finestre divise (Panoramica, Dolomiti, Open source): la split window del login ── */
+.lp-window .login-viewport {
+  width: 100% !important;
+  height: auto !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  overflow: visible !important;
+}
+
+.lp-window .login-window-frame {
+  width: 100%;
+  height: auto;
+  min-height: 600px;
+}
+
+.lp-window .login-left-panel,
+.lp-window .login-right-panel {
+  height: auto;
+}
+
+/* Il modulo a destra resta al centro, ma se il pannello è basso si scorre dall'inizio */
+.lp-window .login-right-panel {
+  justify-content: flex-start;
+}
+
+.lp-window .login-right-panel > div {
+  margin-top: auto !important;
+  margin-bottom: auto !important;
+}
+
+.lp-copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: rgba(255, 255, 255, 0.65);
+  font-size: 0.78rem;
+  transition: color 0.15s ease;
+}
+
+.lp-copy:hover {
+  color: #fff;
+}
+
+.lp-mono-input {
+  font-family: var(--lp-mono);
+  font-size: 0.8rem;
+}
+
+/* ── Finestre app (Dal vivo e Componenti): la finestra della dashboard ── */
+
+/* La sidebar scorre invece di schiacciare logo e voci quando la finestra è bassa */
+.lp-window .premium-sidebar > * {
+  flex-shrink: 0;
+}
+
+.lp-app-brand {
+  align-self: flex-start;
+  height: 26px;
+  margin: 0.25rem 0 0.75rem 0.5rem;
+}
+
+.lp-plan-action {
+  margin-bottom: 1.25rem;
+}
+
+/* La libreria impila sidebar e contenuti anche sugli schermi bassi: qui restano affiancati */
+@media (min-width: 861px) {
+  .lp-window .app-window-frame {
+    flex-direction: row !important;
+    width: 100% !important;
+    height: 680px !important;
+    min-height: 0 !important;
+  }
+
+  .lp-window .premium-sidebar {
+    width: 264px !important;
+    height: 100% !important;
+    border-radius: 10px 10px 10px 26px !important;
+  }
+
+  .lp-window .premium-main-content {
+    height: 100% !important;
+    min-height: 0 !important;
+    border-radius: 10px 10px 26px 10px !important;
+    overscroll-behavior: auto;
+  }
+
+  .lp-app .view-container {
+    padding: 2rem 2.25rem;
+  }
+}
+
+/* ── Componenti: il catalogo da provare ── */
+.lp-explorer .premium-sidebar {
+  gap: 1rem;
+  padding: 1.25rem;
+}
+
+.lp-explorer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0.35rem 0.35rem 0;
+}
+
+.lp-explorer-title {
+  color: #fff;
+  font-size: 1.2rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.lp-explorer-group {
+  display: flex;
+  flex-direction: column;
+}
+
+.lp-explorer-label {
+  margin: 0.25rem 0 0.55rem 0.6rem;
+  color: rgba(255, 255, 255, 0.42);
+  font: 600 0.66rem/1 var(--lp-mono);
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.lp-explorer .premium-nav-item {
+  padding: 0.62rem 1rem;
+  font-size: 0.86rem;
+}
+
+.lp-explorer-empty {
+  padding: 0.25rem 0.6rem;
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 0.85rem;
+}
+
+/* La barra mobile del catalogo non ha un profilo da aprire */
+.lp-explorer .mobile-nav-avatar {
+  visibility: hidden;
+}
+
+.lp-showcase {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+/* Titolo e descrizione si prendono lo spazio: il bottone Documentazione resta a destra */
+.lp-showcase .view-header > div:first-child {
+  flex: 1 1 360px;
+  min-width: 0;
+}
+
+.lp-names {
+  margin-top: -0.4rem;
+}
+
+/* Il riquadro dell'anteprima: un piano a puntini sotto il componente vero */
+.lp-stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 260px;
+  padding: 2.5rem 2rem;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 22px;
+  background: radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px) 0 0 / 18px 18px, rgba(0, 0, 0, 0.2);
+  overflow-x: auto;
+}
+
+.lp-stage--start {
+  align-items: flex-start;
+  justify-content: flex-start;
+}
+
+.lp-stage-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.9rem;
+  text-align: center;
+}
+
+.lp-stage-note {
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+.lp-stage-note code {
+  color: #fff;
+  font-family: var(--lp-mono);
+}
+
+.lp-sample-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  width: min(380px, 100%);
+}
+
+.lp-sample-narrow {
+  width: min(320px, 100%);
+}
+
+.lp-sample-list {
+  width: min(640px, 100%);
+}
+
+.lp-sample-group {
+  width: 240px;
+}
+
+.lp-sample-widgets {
+  width: 100%;
+}
+
+.lp-sample-search {
+  width: 100%;
+  padding-bottom: 170px;
+}
+
+.lp-sample-submit {
+  margin-top: 0.25rem;
+}
+
+/* Il vetro della sidebar, ma fermo nel riquadro anche sul telefono */
+.lp-sample-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  width: min(280px, 100%);
+  padding: 1.25rem;
+  border: 1px solid var(--lp-glass-line);
+  border-radius: 26px;
+  background: rgba(16, 18, 26, 0.68);
+  box-shadow: var(--lp-glass-shadow);
+}
+
+.lp-pill-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0.25rem 0 0.75rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.03);
+  color: #fff;
+  font-size: 0.88rem;
+}
+
+.lp-field-link {
+  color: rgba(255, 255, 255, 0.65);
+  font-size: 0.78rem;
+  transition: color 0.15s ease;
+}
+
+.lp-field-link:hover {
+  color: #fff;
+}
+
+.lp-sheet {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: 1.5rem;
+}
+
+.lp-sheet > :first-child {
+  align-self: stretch;
+}
+
+.lp-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 1.25rem;
+}
+
+/* I controlli: bottoni connessi in orizzontale, come i selettori della libreria */
+.lp-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 1.75rem;
+}
+
+.lp-control {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.lp-control-label {
+  color: rgba(255, 255, 255, 0.45);
+  font: 600 0.66rem/1 var(--lp-mono);
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.lp-control .arc-corner-row {
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.lp-control .arc-corner-row::-webkit-scrollbar {
+  display: none;
+}
+
+.lp-control .arc-corner-row__item {
+  padding: 0.6rem 1rem;
+  font-size: 0.82rem;
+}
+
+/* Il codice, con i colori minimi per leggerlo */
+.lp-code {
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 18px;
+  background: rgba(0, 0, 0, 0.32);
+}
+
+.lp-code-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.55rem 0.75rem 0.55rem 1.1rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  color: rgba(255, 255, 255, 0.45);
+  font: 600 0.66rem/1 var(--lp-mono);
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.lp-code-bar .lp-copy {
+  padding: 0.3rem 0.5rem;
+  font-family: inherit;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.lp-code pre {
+  margin: 0;
+  padding: 1rem 1.15rem 1.15rem;
+  overflow-x: auto;
+  color: #e8e8ee;
+  font: 0.8rem/1.7 var(--lp-mono);
+  tab-size: 2;
+}
+
+.lp-tok-c {
+  color: rgba(255, 255, 255, 0.4);
+}
+
+.lp-tok-s {
+  color: #a8e6a1;
+}
+
+.lp-tok-t {
+  color: #8ec5ff;
+}
+
+.lp-tok-a {
+  color: #c9b3ff;
+}
+
+.lp-tok-p {
+  color: #ffd38a;
+}
+
+/* Il selettore della libreria, a due colonne e con anteprime più alte */
+.lp-wallpapers > div {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 0.75rem !important;
+}
+
+.lp-wallpapers .wallpaper-swatch {
+  height: 92px;
+}
+
+.lp-wallpapers .lp-stage-note {
+  margin-top: 0.75rem;
+}
+
+/* ── Fondo pagina: agganciato al bordo in basso, con il vetro delle barre ── */
+.lp-footer {
+  padding: 0.8rem 0 max(0.8rem, env(safe-area-inset-bottom));
+  background: var(--lp-bar);
+  border-top: 1px solid var(--lp-bar-line);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+}
+
+.lp-footer-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 24px;
+  width: min(var(--lp-width), calc(100% - 2 * var(--lp-gutter)));
+  margin: 0 auto;
+}
+
+.lp-footer-brand {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 0.8rem;
+}
+
+.lp-footer-logo .lp-brand {
+  height: 24px;
+}
+
+.lp-footer-brand span a {
+  color: #fff;
+}
+
+.lp-footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  font-size: 0.8rem;
+}
+
+.lp-footer-links a {
+  color: rgba(255, 255, 255, 0.6);
+  transition: color 0.15s ease;
+}
+
+.lp-footer-links a:hover {
+  color: #fff;
+}
+
+/* ── Barra a schede: sul telefono e sul tablet apre le finestre ── */
+.lp-tabbar {
+  display: none;
+}
+
+/* Tra 1000 e 1240px il fondo pagina lascia lo spazio ai link */
+@media (min-width: 1001px) and (max-width: 1240px) {
+  .lp-footer-pill {
+    display: none;
+  }
+}
+
+/* ── Schermi medi: la barra in alto perde le finestre, che passano alla barra a schede ── */
+@media (max-width: 1000px) {
+  .lp-nav-links {
+    display: none;
+  }
+
+  .lp-nav-inner {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .lp-nav-actions {
+    grid-column: 2;
+  }
+
+  .lp {
+    padding-bottom: calc(66px + env(safe-area-inset-bottom));
+  }
+
+  .lp-tabbar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 90;
+    display: block;
+    padding: 7px 10px max(7px, env(safe-area-inset-bottom));
+    background: var(--lp-bar);
+    border-top: 1px solid var(--lp-bar-line);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    backdrop-filter: blur(24px) saturate(180%);
+  }
+
+  .lp-tabbar-row {
+    display: flex;
+    width: 100%;
+    max-width: 560px;
+    margin: 0 auto;
+  }
+
+  .lp-tabbar .arc-corner-row__item {
+    flex: 1 1 0;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+    padding: 7px 4px 6px;
+    color: rgba(255, 255, 255, 0.6);
+    font-size: 10.5px;
+    font-weight: 500;
+    text-decoration: none;
+  }
+
+  .lp-tabbar .arc-corner-row__item span {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+/* ── Telefono ── */
+@media (max-width: 860px) {
+  /* La hero in una colonna: prima il testo, poi il marchio */
+  .lp-hero {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    text-align: center;
+  }
+
+  .lp-hero-copy {
+    align-items: center;
+  }
+
+  .lp-install-box {
+    align-items: center;
+  }
+
+  .lp-hero-copy .lp-hero-actions,
+  .lp-hero-copy .lp-hero-facts {
+    justify-content: center;
+  }
+
+  :root {
+    --lp-gutter: 12px;
+  }
+
+  .lp-nav-inner {
+    min-height: 40px;
+  }
+
+  .lp-nav .lp-brand {
+    height: 26px;
+  }
+
+  .lp-nav-round {
+    width: 36px;
+    height: 36px;
+  }
+
+
+  .lp-nav .lp-nav-cta {
+    height: 36px;
+    padding: 0 1.1rem;
+    font-size: 0.85rem;
+  }
+
+  .lp .view-title {
+    font-size: 1.75rem;
+  }
+
+  /* Le finestre divise mostrano entrambi i pannelli, uno sopra l'altro */
+  .lp-window .login-viewport {
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  .lp-window .login-window-frame {
+    flex-direction: column;
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    gap: 8px;
+  }
+
+  .lp-window {
+    gap: 8px;
+  }
+
+  .lp-window .login-left-panel {
+    display: flex;
+    width: 100%;
+    padding: 2rem 1.5rem;
+    border-radius: 10px;
+  }
+
+  .lp-window .login-right-panel {
+    width: 100%;
+    height: auto;
+    padding: 2rem 1.5rem;
+    border: 1px solid var(--lp-glass-line);
+    border-radius: 10px 10px 26px 26px;
+    box-shadow: var(--lp-glass-shadow);
+  }
+
+  /* Le finestre app: il menu laterale si apre dalla barra, i contenuti seguono la pagina */
+  .lp-window .app-window-frame {
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+  }
+
+  .lp-window .premium-main-content {
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible;
+    border: 1px solid var(--lp-glass-line) !important;
+    border-radius: 10px 10px 26px 26px !important;
+    box-shadow: var(--lp-glass-shadow) !important;
+  }
+
+  .lp-window .mobile-header-bar {
+    position: relative;
+    border-radius: 10px 10px 0 0;
+  }
+
+  .lp-window .view-container {
+    padding: 4px 16px 24px !important;
+  }
+
+  .lp-stage {
+    min-height: 200px;
+    padding: 1.75rem 1rem;
+    border-radius: 18px;
+  }
+
+  .lp-controls {
+    gap: 0.9rem;
+  }
+
+  .lp-wallpapers .wallpaper-swatch {
+    height: 76px;
+  }
+
+  .lp-footer-inner {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+/* ── Telefoni stretti: la barra accorcia "Documentazione" ── */
+@media (max-width: 400px) {
+  .lp-nav-long {
+    display: none;
+  }
+
+  .lp-nav-short {
+    display: inline;
+  }
+
+  .lp-tabbar {
+    padding-left: 6px;
+    padding-right: 6px;
+  }
+
+  .lp-tabbar .arc-corner-row__item {
+    font-size: 10px;
+  }
+}
+
+/* ── Telefoni molto stretti: le etichette della barra a schede restano intere ── */
+@media (max-width: 360px) {
+  .lp-tabbar .arc-corner-row__item {
+    padding-inline: 1px;
+    font-size: 9.2px;
+    letter-spacing: -0.015em;
+  }
+}
+
+/* ── Le griglie su schermi medi e piccoli ── */
+@media (max-width: 1100px) {
+  .lp-gallery {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+}
+
+@media (max-width: 900px) {
+  .lp-bento {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .lp-tile--wide {
+    grid-column: auto;
+  }
+
+  .lp-bento > * {
+    border-radius: 10px !important;
+  }
+
+  .lp-bento > :first-child {
+    border-top-left-radius: 26px !important;
+    border-top-right-radius: 26px !important;
+  }
+
+  .lp-bento > :last-child {
+    border-bottom-left-radius: 26px !important;
+    border-bottom-right-radius: 26px !important;
+  }
+
+  .lp-shapes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .lp-oss {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .lp-oss > * {
+    border-radius: 10px !important;
+  }
+
+  .lp-oss > :first-child {
+    border-top-left-radius: 26px !important;
+    border-top-right-radius: 26px !important;
+  }
+
+  .lp-oss > :last-child {
+    border-bottom-left-radius: 26px !important;
+    border-bottom-right-radius: 26px !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .lp-section {
+    padding-top: 64px;
+  }
+
+  .lp-hero {
+    min-height: 0;
+    padding: 108px 0 24px;
+  }
+
+  .lp-mark {
+    --cell: min(calc((100vw - 32px) / 3.4), 112px);
+  }
+
+  .lp-hero-actions {
+    flex-direction: column;
+    align-self: stretch;
+  }
+
+  .lp-hero-actions > * {
+    justify-content: center;
+  }
+
+  .lp-install {
+    font-size: 0.8rem;
+  }
+
+  .lp-steps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Sul telefono la galleria e le famiglie scorrono di lato, una scheda alla volta */
+  .lp-gallery,
+  .lp-families {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 8px;
+    margin-inline: calc(-1 * var(--lp-gutter));
+    padding: 4px var(--lp-gutter) 10px;
+    overflow-x: auto;
+    scroll-padding-inline: var(--lp-gutter);
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .lp-gallery::-webkit-scrollbar,
+  .lp-families::-webkit-scrollbar {
+    display: none;
+  }
+
+  .lp-gallery {
+    margin-bottom: 48px;
+  }
+
+  .lp-card {
+    flex: 0 0 84%;
+    scroll-snap-align: start;
+  }
+
+  .lp-card:hover {
+    transform: none;
+  }
+
+  .lp-families li {
+    flex: none;
+    scroll-snap-align: start;
+  }
+
+  .lp-head-actions {
+    align-self: stretch;
+  }
+
+  .lp-steps > * {
+    grid-column: auto !important;
+    grid-row: auto !important;
+    border-radius: 10px !important;
+  }
+
+  .lp-steps > :first-child {
+    border-top-left-radius: 26px !important;
+    border-top-right-radius: 26px !important;
+  }
+
+  .lp-steps > :last-child {
+    border-bottom-left-radius: 26px !important;
+    border-bottom-right-radius: 26px !important;
+  }
+
+  .lp-glass-row {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 14px;
+  }
+
+  .lp-glass {
+    min-height: 0;
+    border-radius: 8px !important;
+  }
+
+  .lp-glass:first-child {
+    border-radius: 16px 16px 8px 8px !important;
+  }
+
+  .lp-glass:last-child {
+    border-radius: 8px 8px 16px 16px !important;
+  }
+
+  .lp-glass strong {
+    margin-top: 0;
+  }
+
+  .lp-radii {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .lp .lp-tile,
+  .lp .lp-step,
+  .lp .lp-oss-card {
+    padding: 1.35rem;
+  }
+
+  .lp-type--view {
+    font-size: 1.8rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lp-standby {
+    animation: none !important;
+  }
+
+  .lp-mark-piece,
+  .lp-mark-dot,
+  .lp-mark-dot::after,
+  .lp-mark-piece > svg,
+  .lp-mark-dot > svg,
+  .lp-mark-text strong {
+    animation: none !important;
+    transition: background-color 0.2s ease, opacity 0.2s ease;
+  }
+
+  .lp-mark-grid > *,
+  .lp-mark-grid > * > svg,
+  .lp-mark-text strong {
+    transform: none !important;
+  }
+
+  .lp-platform-logo,
+  .lp-install-box .lp-install {
+    animation: none;
+    transform: none !important;
+  }
+}
+
+/* ── Pannello laterale nel banco di prova: contenuti e pannello affiancati ── */
+.lp-sample-split {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+  height: 480px;
+}
+
+.lp-sample-split > .premium-main-content.lp-sample-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100% !important;
+  padding: 1rem;
+  border: 1px solid var(--lp-glass-line) !important;
+  border-radius: 22px 10px 10px 22px !important;
+  box-shadow: none !important;
+}
+
+.lp-sample-split > .premium-main-content.drawer-open {
+  border-radius: 22px 10px 10px 22px !important;
+}
+
+.lp-sample-split > .premium-main-content:not(.drawer-open) {
+  border-radius: 22px !important;
+}
+
+/* Nella scheda della galleria si vede solo il pannello */
+.lp-card-preview .lp-sample-split > .premium-main-content {
+  display: none;
+}
+
+.lp-card-preview .lp-sample-split {
+  justify-content: center;
+  height: 330px;
+}
+
+.lp-edit-profile {
+  align-self: center;
+  margin: -0.5rem 0 1.25rem;
+}
+
+@media (max-width: 860px) {
+  .lp-sample-split {
+    height: auto;
+  }
+
+  .lp-sample-split > .premium-main-content.lp-sample-main {
+    border-radius: 22px !important;
+  }
+}

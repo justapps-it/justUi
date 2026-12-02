@@ -1,7 +1,7 @@
-# Pubblica arc UI anche su GitHub Packages, così compare nella sezione
+# Pubblica just UI anche su GitHub Packages, così compare nella sezione
 # "Packages" del repository. Su GitHub il nome deve avere lo scope del
-# proprietario del repository: qui è @arcbase-org/ui, mentre su npm resta
-# @arcbaseorg/ui. Il token è quello automatico di GitHub Actions.
+# proprietario del repository: qui è @justapps-it/ui, mentre su npm resta
+# @justapps-it/ui. Il token è quello automatico di GitHub Actions.
 name: GitHub Packages
 
 on:
@@ -27,13 +27,13 @@ jobs:
         with:
           node-version: 22
           registry-url: https://npm.pkg.github.com
-          scope: "@arcbase-org"
+          scope: "@justapps-it"
 
       - run: npm ci
 
       - name: Nome e registro di GitHub Packages
         run: |
-          npm pkg set name=@arcbase-org/ui
+          npm pkg set name=@justapps-it/ui
           npm pkg delete publishConfig.access
           npm pkg set publishConfig.registry=https://npm.pkg.github.com
 
@@ -43,7 +43,7 @@ jobs:
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           VERSION=$(node -p "require('./package.json').version")
-          if npm view "@arcbase-org/ui@$VERSION" version > /dev/null 2>&1; then
+          if npm view "@justapps-it/ui@$VERSION" version > /dev/null 2>&1; then
             echo "La versione $VERSION è già su GitHub Packages"
           else
             npm publish

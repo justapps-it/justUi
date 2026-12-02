@@ -2,12 +2,17 @@
 // - "stack": elenco delle sezioni Vantaggi, Sicurezza, Piani e Profilo (`.accordion-stack-*`)
 // - "compact": elenco dei risultati di ricerca (`.search-result-item`)
 // Ogni riga può essere statica, cliccabile o a fisarmonica (se ha contenuto).
-import { AnimatePresence, motion } from "framer-motion";
+// È la stessa lista per siti e app: le azioni della riga escono scorrendo verso sinistra,
+// tenendola premuta o col tasto destro; la riga scelta diventa una pillola.
+import { AnimatePresence, motion, PresenceContext } from "framer-motion";
 import { ArrowUpRight, Check, ChevronDown, ChevronRight, type LucideIcon } from "lucide-react";
 import {
   createContext,
   useContext,
+  useEffect,
+  useRef,
   useState,
+  type PointerEvent as ReactPointerEvent,
   type ComponentProps,
   type CSSProperties,
   type KeyboardEvent,
@@ -15,6 +20,10 @@ import {
   type ReactNode,
 } from "react";
 import { cx } from "../lib/cx";
+import type { MobileAction } from "./mobile/bars";
+
+/** Un'azione di riga: { icon, label, onClick, danger? } */
+export type ListAction = MobileAction;
 
 export type ListVariant = "stack" | "compact";
 
@@ -66,9 +75,22 @@ export interface ListItemProps {
   onOpenChange?: (open: boolean) => void;
   /** Contenuto che si apre sotto la riga: con questo la riga diventa una fisarmonica */
   children?: ReactNode;
+  /** Azioni della riga: escono scorrendo verso sinistra, tenendo premuto o col tasto destro */
+  actions?: ListAction[];
+  actionsOpen?: boolean;
+  onActionsOpenChange?: (open: boolean) => void;
+  /** Riga scelta: diventa una pillola e le vicine si modellano attorno */
+  selected?: boolean;
+  /** Testo attenuato, es. una cosa già fatta */
+  dim?: boolean;
+  /** Titolo barrato */
+  strike?: boolean;
   className?: string;
   style?: CSSProperties;
 }
+
+const ACTION_WIDTH = 76;
+const EASE = [0.16, 1, 0.3, 1] as const;
 
 // I clic su bottoni e link dentro la riga non devono aprire o chiudere la fisarmonica
 const fromNestedControl = (target: EventTarget, row: HTMLElement) => {
@@ -96,10 +118,18 @@ export function ListItem({
   defaultOpen = false,
   onOpenChange,
   children,
+  actions,
+  actionsOpen,
+  onActionsOpenChange,
+  selected,
+  dim,
+  strike,
   className,
   style,
 }: ListItemProps) {
   const variant = useContext(ListContext);
+  const inPresence = useContext(PresenceContext) !== null;
+  const swipe = useSwipeActions(actions?.length ?? 0, actionsOpen, onActionsOpenChange);
   const compact = variant === "compact";
   const expandable = children !== undefined && children !== null && children !== false;
   const [innerOpen, setInnerOpen] = useState(defaultOpen);
@@ -132,13 +162,13 @@ export function ListItem({
 
   const content = (
     <>
-      <div style={{ display: "flex", alignItems: "center", gap: compact ? "10px" : leading ? "1.25rem" : "14px", minWidth: 0, flex: 1 }}>
+      <div style={{ display: "flex", alignItems: "center", gap: compact ? "10px" : leading ? "1.25rem" : "14px", minWidth: 0, flex: 1, opacity: dim ? 0.55 : undefined, transition: "opacity 0.25s" }}>
         {numbered && <span style={{ fontSize: "0.75rem", color: "#555", fontWeight: 700, fontFamily: "ui-monospace, monospace", width: "18px", flexShrink: 0 }}>{index}</span>}
         {leading}
         {icon && <span style={{ color: "#bbb", display: "inline-flex", alignItems: "center", flexShrink: 0, ...(compact ? { fontSize: "1.1rem" } : null) }}>{icon}</span>}
         <div style={{ textAlign: "left", minWidth: 0, flex: 1 }}>
           <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
-            <span style={{ fontSize: titleSize, fontWeight: compact ? 600 : 700, color: "#fff" }}>{title}</span>
+            <span style={{ fontSize: titleSize, fontWeight: compact ? 600 : 700, color: "#fff", textDecoration: strike ? "line-through" : undefined }}>{title}</span>
             {category && <span style={{ fontSize: "0.68rem", color: "#777", textTransform: "uppercase", letterSpacing: "0.05em" }}>{category}</span>}
             {badges}
           </div>
@@ -212,24 +242,176 @@ export function ListItem({
     </AnimatePresence>
   );
 
-  if (compact) {
-    return (
-      <div
-        className={cx("search-result-item", className)}
-        style={{ flexDirection: "column", alignItems: "stretch", padding: 0, ...(href || interactive ? null : { cursor: "default" }), ...style }}
-      >
+  const inner = swipe.count ? (
+    <>
+      <div className="ju-swipe__actions" style={{ width: -swipe.offset, transition: swipe.dragging ? "none" : undefined }} inert={!swipe.open}>
+        {actions!.map((a) => (
+          <button
+            type="button"
+            key={a.label}
+            className={cx("ju-piece", a.danger && "is-danger")}
+            onClick={() => {
+              swipe.setOpen(false);
+              a.onClick();
+            }}
+          >
+            <a.icon size={19} />
+            <span>{a.label}</span>
+          </button>
+        ))}
+      </div>
+      <div className="ju-swipe__layer" style={{ transform: `translateX(${swipe.offset}px)`, transition: swipe.dragging ? "none" : undefined }} {...swipe.handlers}>
         {row}
         {body}
       </div>
+    </>
+  ) : (
+    <>
+      {row}
+      {body}
+    </>
+  );
+
+  const motionProps = inPresence
+    ? {
+        initial: { height: 0, opacity: 0 },
+        animate: { height: "auto", opacity: 1 },
+        exit: { height: 0, opacity: 0, marginTop: -4 },
+        transition: { duration: 0.4, ease: EASE },
+      }
+    : {};
+  const state = cx(selected && "is-selected", dim && "is-dim", swipe.count > 0 && "ju-swipe", swipe.open && "is-swiped");
+
+  if (compact) {
+    return (
+      <motion.div
+        ref={swipe.root}
+        {...motionProps}
+        className={cx("search-result-item", state, className)}
+        style={{ flexDirection: "column", alignItems: "stretch", padding: 0, ...(href || interactive ? null : { cursor: "default" }), ...style }}
+      >
+        {inner}
+      </motion.div>
     );
   }
 
   return (
-    <div className={cx("accordion-stack-item", tone && `tier-${tone}`, isOpen && "is-expanded", highlighted && "is-active-tier", className)} style={style}>
-      {row}
-      {body}
-    </div>
+    <motion.div
+      ref={swipe.root}
+      {...motionProps}
+      className={cx("accordion-stack-item", tone && `tier-${tone}`, isOpen && "is-expanded", highlighted && "is-active-tier", state, className)}
+      style={style}
+    >
+      {inner}
+    </motion.div>
   );
+}
+
+/* Scorrimento verso sinistra, pressione lunga e tasto destro aprono le azioni.
+   Un tocco fuori, Esc o un tocco sulla riga le richiudono. */
+function useSwipeActions(count: number, open: boolean | undefined, onOpenChange?: (open: boolean) => void) {
+  const root = useRef<HTMLDivElement>(null);
+  const [innerOpen, setInnerOpen] = useState(false);
+  const [drag, setDrag] = useState<number | null>(null);
+  const isOpen = count > 0 && (open ?? innerOpen);
+  const width = count * ACTION_WIDTH + 9;
+  const g = useRef({ x: 0, y: 0, base: 0, mode: "idle" as "idle" | "pending" | "drag" | "scroll", timer: undefined as ReturnType<typeof setTimeout> | undefined, swallow: false });
+
+  const setOpen = (next: boolean) => {
+    if (open === undefined) setInnerOpen(next);
+    onOpenChange?.(next);
+  };
+  const setOpenRef = useRef(setOpen);
+  setOpenRef.current = setOpen;
+
+  useEffect(() => () => clearTimeout(g.current.timer), []);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const onOutside = (e: PointerEvent) => {
+      if (!root.current?.contains(e.target as Node)) setOpenRef.current(false);
+    };
+    const onKey = (e: globalThis.KeyboardEvent) => {
+      if (e.key === "Escape") setOpenRef.current(false);
+    };
+    document.addEventListener("pointerdown", onOutside);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onOutside);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [isOpen]);
+
+  const offset = drag ?? (isOpen ? -width : 0);
+
+  const handlers = {
+    onPointerDown: (e: ReactPointerEvent<HTMLDivElement>) => {
+      if (e.button !== 0 || (e.target as HTMLElement).closest("input, select, textarea")) return;
+      const s = g.current;
+      clearTimeout(s.timer);
+      Object.assign(s, { x: e.clientX, y: e.clientY, base: isOpen ? -width : 0, mode: "pending", swallow: false });
+      s.timer = setTimeout(() => {
+        if (s.mode !== "pending") return;
+        s.mode = "idle";
+        s.swallow = true;
+        navigator.vibrate?.(8);
+        setOpenRef.current(true);
+      }, 420);
+    },
+    onPointerMove: (e: ReactPointerEvent<HTMLDivElement>) => {
+      const s = g.current;
+      const dx = e.clientX - s.x;
+      const dy = e.clientY - s.y;
+      if (s.mode === "pending" && Math.hypot(dx, dy) > 8) {
+        clearTimeout(s.timer);
+        s.mode = Math.abs(dx) > Math.abs(dy) ? "drag" : "scroll";
+        if (s.mode === "drag") e.currentTarget.setPointerCapture(e.pointerId);
+      }
+      if (s.mode !== "drag") return;
+      const x = s.base + dx;
+      // Oltre la fine resiste un po'
+      setDrag(x < -width ? -width + (x + width) / 4 : Math.min(0, x));
+    },
+    onPointerUp: (e: ReactPointerEvent<HTMLDivElement>) => {
+      const s = g.current;
+      clearTimeout(s.timer);
+      if (s.mode === "drag") {
+        const x = s.base + (e.clientX - s.x);
+        s.swallow = true;
+        setOpenRef.current(x < -width / 2);
+        setDrag(null);
+      }
+      s.mode = "idle";
+    },
+    onPointerCancel: () => {
+      clearTimeout(g.current.timer);
+      g.current.mode = "idle";
+      setDrag(null);
+    },
+    onContextMenu: (e: MouseEvent<HTMLDivElement>) => {
+      e.preventDefault();
+      clearTimeout(g.current.timer);
+      setOpenRef.current(true);
+    },
+    onClickCapture: (e: MouseEvent<HTMLDivElement>) => {
+      const s = g.current;
+      // Il clic che chiude un trascinamento o una pressione lunga non conta: le azioni restano aperte
+      if (s.swallow) {
+        s.swallow = false;
+        e.stopPropagation();
+        e.preventDefault();
+        return;
+      }
+      // Con le azioni aperte, un tocco sulla riga le chiude e basta
+      if (isOpen) {
+        e.stopPropagation();
+        e.preventDefault();
+        setOpenRef.current(false);
+      }
+    },
+  };
+
+  return { root, count, open: isOpen, setOpen, offset, dragging: drag !== null, handlers };
 }
 
 export interface PriceProps {
@@ -331,7 +513,7 @@ export interface ListRowProps {
 /** Riga di un elenco di dispositivi o chiavi, come le Passkey */
 export function ListRow({ icon: Icon, title, meta, subtitle, action }: ListRowProps) {
   return (
-    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", background: "rgba(255, 255, 255, 0.025)", border: "1px solid rgba(255, 255, 255, 0.07)", padding: "0.85rem 1.15rem", borderRadius: "12px", flexWrap: "wrap", gap: "0.75rem" }}>
+    <div className="ju-surface" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", background: "rgba(255, 255, 255, 0.025)", border: "1px solid rgba(255, 255, 255, 0.07)", padding: "0.85rem 1.15rem", borderRadius: "12px", flexWrap: "wrap", gap: "0.75rem" }}>
       <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
         {Icon && <Icon size={18} style={{ color: "#a1a1aa" }} />}
         <div>
@@ -347,8 +529,8 @@ export function ListRow({ icon: Icon, title, meta, subtitle, action }: ListRowPr
 }
 
 /** Riquadro tratteggiato per un elenco vuoto */
-export function ListEmpty({ style, ...props }: ComponentProps<"div">) {
-  return <div style={{ background: "rgba(255, 255, 255, 0.02)", border: "1px dashed rgba(255, 255, 255, 0.1)", padding: "1.25rem", borderRadius: "12px", textAlign: "center", color: "#888", fontSize: "0.82rem", marginBottom: "1.25rem", ...style }} {...props} />;
+export function ListEmpty({ style, className, ...props }: ComponentProps<"div">) {
+  return <div className={className ? `ju-surface ${className}` : "ju-surface"} style={{ background: "rgba(255, 255, 255, 0.02)", border: "1px dashed rgba(255, 255, 255, 0.1)", padding: "1.25rem", borderRadius: "12px", textAlign: "center", color: "#888", fontSize: "0.82rem", marginBottom: "1.25rem", ...style }} {...props} />;
 }
 
 export interface DetailRowProps {

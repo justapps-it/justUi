@@ -1,14 +1,27 @@
-/* Documentazione di arc UI — stile della pagina (le anteprime usano styles.css della libreria) */
+/* Documentazione di just UI — stile della pagina (le anteprime usano styles.css della libreria) */
+
+/* Allo, di Josh Puckett (SIL OFL 1.1), lo stesso carattere della landing */
+@font-face {
+  font-family: "Allo";
+  src: url("../assets/fonts/AlloVariableFriendly.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   --doc-bg: #0f0d14;
   --doc-panel: #0b0a10;
   --doc-line: rgba(255, 255, 255, 0.08);
-  --doc-muted: rgba(255, 255, 255, 0.62);
-  --doc-faint: rgba(255, 255, 255, 0.42);
+  --doc-muted: rgba(255, 255, 255, 0.8);
+  --doc-faint: rgba(255, 255, 255, 0.58);
   --doc-violet: #8c52ff;
   --doc-violet-soft: #c5a5ff;
   --doc-mono: "DM Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-  --doc-sans: "Google Sans Flex", "Plus Jakarta Sans", system-ui, sans-serif;
+  --doc-sans: "Allo", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* La libreria legge il carattere da qui */
+  --ju-font: var(--doc-sans);
+  --font-body: var(--doc-sans);
   color-scheme: dark;
 }
 
@@ -49,9 +62,11 @@ body {
   align-items: center;
   gap: 10px;
   color: #fff;
-  font-family: "Dela Gothic One", cursive;
+  font-family: var(--doc-sans);
   font-size: 1.3rem;
-  letter-spacing: -0.01em;
+  font-weight: 600;
+  letter-spacing: -0.045em;
+  white-space: nowrap;
 }
 
 .doc-brand small {
@@ -73,27 +88,6 @@ body {
 
 .doc-top-links a:hover {
   color: #fff;
-}
-
-/* Buy Me a Coffee: il giallo del marchio */
-.doc-top-links .doc-coffee {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 13px 6px 11px;
-  border-radius: 999px;
-  background: #ffdd00;
-  color: #0f0d14;
-  font-size: 13px;
-  font-weight: 600;
-  white-space: nowrap;
-  transition: transform 0.15s ease, filter 0.15s ease;
-}
-
-.doc-top-links .doc-coffee:hover {
-  color: #0f0d14;
-  filter: brightness(1.06);
-  transform: translateY(-1px);
 }
 
 /* ── Struttura ── */
@@ -147,17 +141,11 @@ body {
   line-height: 1;
 }
 
-.doc-hero h1 span {
-  font-family: "Dela Gothic One", cursive;
-  font-weight: 400;
-  letter-spacing: -0.02em;
-}
-
 .doc-hero p {
   max-width: 660px;
   margin: 0;
   color: var(--doc-muted);
-  font-size: 17px;
+  font-size: 18px;
   line-height: 1.6;
 }
 
@@ -221,44 +209,48 @@ body {
   max-width: 680px;
   margin: 0;
   color: var(--doc-muted);
-  font-size: 15.5px;
-  line-height: 1.6;
+  font-size: 16.5px;
+  line-height: 1.65;
 }
 
 .doc-section {
-  padding-top: 64px;
+  padding-top: 96px;
   scroll-margin-top: 64px;
 }
 
 .doc-section > h2 {
-  margin: 0 0 8px;
-  font-size: 34px;
-  font-weight: 600;
-  letter-spacing: -0.045em;
+  margin: 0 0 12px;
+  font-size: clamp(34px, 4vw, 44px);
+  font-weight: 650;
+  letter-spacing: -0.04em;
+  line-height: 1.05;
 }
 
 .doc-section > p {
-  max-width: 720px;
+  max-width: 680px;
   margin: 0;
   color: var(--doc-muted);
-  font-size: 15.5px;
-  line-height: 1.6;
+  font-size: 17px;
+  line-height: 1.65;
 }
 
 .doc-item {
-  margin-top: 40px;
-  scroll-margin-top: 84px;
+  margin-top: 56px;
+  padding-top: 44px;
+  border-top: 1px solid var(--doc-line);
+  scroll-margin-top: 72px;
 }
 
 .doc-item h3 {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
-  margin: 0 0 6px;
-  font-size: 20px;
-  font-weight: 600;
-  letter-spacing: -0.02em;
+  gap: 10px;
+  margin: 0 0 12px;
+  font-size: 26px;
+  font-weight: 650;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
 }
 
 .doc-item h3 code {
@@ -270,13 +262,166 @@ body {
   color: var(--doc-violet-soft);
 }
 
+/* Dove c'è: web, iPhone, Android, ognuno con il suo logo */
+.doc-platforms {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  max-width: 760px;
+  margin: 0 0 20px;
+}
+
+.doc-platform {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.doc-platform-logo {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+}
+
+.doc-platform.is-android.is-on .doc-platform-logo {
+  color: #3ddc84;
+}
+
+.doc-platform-text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.doc-platform-text b {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 8px;
+  font-size: 15px;
+  font-weight: 650;
+  color: #fff;
+}
+
+.doc-platform-text em {
+  font-style: normal;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #86efac;
+}
+
+.doc-platform-text code {
+  overflow: hidden;
+  padding: 0 !important;
+  background: none !important;
+  font-size: 12.5px !important;
+  color: var(--doc-muted) !important;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.doc-platform.is-on {
+  border-color: rgba(74, 222, 128, 0.28);
+  background: rgba(74, 222, 128, 0.06);
+}
+
+.doc-platform.is-soon {
+  border-color: rgba(251, 191, 36, 0.28);
+  background: rgba(251, 191, 36, 0.05);
+}
+
+.doc-platform.is-soon em {
+  color: #fcd34d;
+}
+
+.doc-platform.is-off {
+  border-style: dashed;
+  background: none;
+}
+
+.doc-platform.is-off .doc-platform-logo,
+.doc-platform.is-off b {
+  color: var(--doc-faint);
+}
+
+.doc-platform.is-off em {
+  color: var(--doc-faint);
+  font-weight: 500;
+}
+
+@media (max-width: 640px) {
+  .doc-platforms {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+
+  .doc-platform {
+    padding: 8px 12px 8px 8px;
+    border-radius: 14px;
+  }
+
+  .doc-platform-logo {
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+  }
+}
+
+/* La frase che dice a cosa serve: la prima cosa da leggere */
+.doc-item > .doc-lead {
+  max-width: 680px;
+  margin: 0 0 14px;
+  color: #fff;
+  font-size: 18.5px;
+  line-height: 1.55;
+}
+
+/* I dettagli, uno per riga */
+.doc-main .doc-tips {
+  max-width: 680px;
+  margin: 0 0 20px;
+  padding: 0;
+  list-style: none;
+}
+
+.doc-tips li {
+  position: relative;
+  margin: 0 0 8px;
+  padding-left: 20px;
+  color: var(--doc-muted);
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.doc-tips li::before {
+  content: "";
+  position: absolute;
+  top: 0.68em;
+  left: 4px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--doc-faint);
+}
+
 .doc-item > p,
 .doc-note {
-  max-width: 780px;
-  margin: 0 0 16px;
+  max-width: 680px;
+  margin: 0 0 22px;
   color: var(--doc-muted);
-  font-size: 15px;
-  line-height: 1.6;
+  font-size: 16.5px;
+  line-height: 1.65;
 }
 
 .doc-main p code,
@@ -285,14 +430,15 @@ body {
   padding: 1px 6px;
   border-radius: 5px;
   background: rgba(255, 255, 255, 0.07);
-  font: 12.5px var(--doc-mono);
-  color: #e9e3ff;
+  font: 0.86em var(--doc-mono);
+  color: #fff;
 }
 
 .doc-main ul {
   margin: 0 0 16px;
   padding-left: 20px;
   color: var(--doc-muted);
+  font-size: 16px;
   line-height: 1.7;
 }
 
@@ -353,7 +499,13 @@ body {
   gap: 16px;
   min-height: 150px;
   padding: 40px 28px;
-  background: radial-gradient(60% 90% at 15% 0%, rgba(140, 82, 255, 0.16), transparent 70%), var(--doc-panel);
+  background: linear-gradient(rgba(6, 6, 10, 0.42), rgba(6, 6, 10, 0.62)), url("../assets/dolomiti-wallpaper.jpg") center/cover no-repeat, #07090e;
+}
+
+@media (max-width: 700px) {
+  .doc-stage {
+    background-image: linear-gradient(rgba(6, 6, 10, 0.42), rgba(6, 6, 10, 0.62)), url("../assets/dolomiti-wallpaper-m.jpg");
+  }
 }
 
 .doc-stage.is-start {
@@ -363,7 +515,7 @@ body {
 }
 
 .doc-stage.is-wallpaper {
-  background: linear-gradient(rgba(0, 0, 0, 0.14), rgba(0, 0, 0, 0.36)), url("../../assets/dolomiti-hero.jpg") center/cover no-repeat, #07090e;
+  background: linear-gradient(rgba(0, 0, 0, 0.14), rgba(0, 0, 0, 0.36)), url("../assets/dolomiti-wallpaper.jpg") center/cover no-repeat, #07090e;
 }
 
 .doc-stage.is-full {
@@ -374,15 +526,75 @@ body {
 .doc-code {
   position: relative;
   border-top: 1px solid var(--doc-line);
+  background: #08070b;
+}
+
+/* Le etichette che dicono cosa stai guardando: anteprima, codice, proprietà */
+.doc-label {
+  padding: 14px 22px 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--doc-faint);
+}
+
+/* Le proprietà restano chiuse: si aprono quando servono */
+.doc-props-box {
+  margin-top: 16px;
+  border: 1px solid var(--doc-line);
+  border-radius: 16px;
+}
+
+.doc-props-box > summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 18px;
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 600;
+  list-style: none;
+}
+
+.doc-props-box > summary::-webkit-details-marker {
+  display: none;
+}
+
+.doc-props-box > summary::after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  margin-left: auto;
+  border-right: 2px solid var(--doc-faint);
+  border-bottom: 2px solid var(--doc-faint);
+  transform: translateY(-2px) rotate(45deg);
+  transition: transform 0.2s;
+}
+
+.doc-props-box[open] > summary::after {
+  transform: translateY(2px) rotate(-135deg);
+}
+
+.doc-props-box > summary span {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  font-size: 12.5px;
+  color: var(--doc-muted);
+}
+
+.doc-props-box .doc-props-wrap {
+  margin: 0;
+  border-top: 1px solid var(--doc-line);
 }
 
 .doc-code pre {
   max-height: 440px;
   margin: 0;
-  padding: 20px 22px;
+  padding: 12px 22px 22px;
   overflow: auto;
-  font: 13px/1.65 var(--doc-mono);
-  color: rgba(255, 255, 255, 0.86);
+  font: 13.5px/1.7 var(--doc-mono);
+  color: rgba(255, 255, 255, 0.92);
   tab-size: 2;
 }
 
@@ -395,7 +607,7 @@ body {
 }
 
 .doc-code pre .c {
-  color: rgba(255, 255, 255, 0.38);
+  color: rgba(255, 255, 255, 0.5);
 }
 
 .doc-copy {
@@ -406,8 +618,8 @@ body {
   border: 1px solid var(--doc-line) !important;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.05) !important;
-  font: 12px var(--doc-mono) !important;
-  color: var(--doc-muted);
+  font: 600 12.5px var(--doc-sans) !important;
+  color: #fff;
   cursor: pointer;
 }
 
@@ -424,32 +636,37 @@ body {
 .doc-props {
   width: 100%;
   border-collapse: collapse;
-  font-size: 13.5px;
+  font-size: 15px;
 }
 
 .doc-props th {
   padding: 8px 10px;
   border-bottom: 1px solid var(--doc-line);
   text-align: left;
-  font: 600 11px var(--doc-mono);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-size: 12.5px;
+  font-weight: 600;
   color: var(--doc-faint);
 }
 
 .doc-props td {
-  padding: 10px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  padding: 12px 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
   vertical-align: top;
-  color: rgba(255, 255, 255, 0.74);
-  line-height: 1.5;
+  color: var(--doc-muted);
+  line-height: 1.55;
 }
 
 .doc-props td:first-child {
   white-space: nowrap;
 }
 
+.doc-props td:first-child code {
+  font-weight: 500;
+}
+
 .doc-props td:nth-child(2) code {
+  background: none;
+  padding: 0;
   color: var(--doc-violet-soft);
 }
 
@@ -506,6 +723,38 @@ body {
   }
 }
 
+/* Telefono: ogni prop diventa una scheda, nome e tipo sopra e descrizione sotto */
+@media (max-width: 560px) {
+  .doc-props-wrap {
+    overflow: visible;
+  }
+
+  .doc-props thead {
+    display: none;
+  }
+
+  .doc-props tr {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 10px;
+    padding: 12px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  }
+
+  .doc-props td {
+    padding: 0;
+    border: 0;
+  }
+
+  .doc-props td:first-child {
+    white-space: normal;
+  }
+
+  .doc-props td:nth-child(n + 3) {
+    flex-basis: 100%;
+  }
+}
+
 /* Telefono: spazio per il bottone del caffè nella barra */
 @media (max-width: 560px) {
   .doc-top {
@@ -523,12 +772,39 @@ body {
   }
 }
 
-@media (max-width: 370px) {
-  .doc-top-links .doc-coffee {
-    padding: 7px;
-  }
+/* ── Prompt per l'AI ── */
+.doc-ai {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+}
 
-  .doc-top-links .doc-coffee span {
-    display: none;
-  }
+.doc-ai-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.doc-ai-hint {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 0.85rem;
+}
+
+.doc-ai-prompt {
+  max-height: 340px;
+  margin: 0;
+  padding: 16px 18px;
+  overflow: auto;
+  color: rgba(255, 255, 255, 0.82);
+  font-family: "DM Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.76rem;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 16px;
 }

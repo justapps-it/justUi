@@ -1,6 +1,6 @@
 
 /* ══════════════════════════════════════════════
-   arc UI — aggiunte a login.ticly.it
+   just UI — aggiunte a login.ticly.it
    Bottoni connessi in orizzontale (ButtonGroup orientation="horizontal"):
    stesso aspetto di .premium-nav-item, con il "corner game" ruotato:
    angoli esterni grandi a sinistra e a destra, pillola sull'attivo e
@@ -77,4 +77,63 @@
 .arc-corner-row:has(.arc-corner-row__item.active) .arc-corner-row__item:has(+ .arc-corner-row__item.active) {
   border-top-right-radius: 14px;
   border-bottom-right-radius: 14px;
+}
+
+/* ══════════════════════════════════════════════
+   SidePanel: il pannello per vedere e modificare un contenuto.
+   Dentro Drawer (desktop) o BottomSheet (telefono): intestazione fissa,
+   contenuto che scorre e azioni sempre visibili in fondo.
+══════════════════════════════════════════════ */
+.arc-side-panel-host {
+  padding: 0 !important;
+  gap: 0 !important;
+  overflow: hidden !important;
+}
+
+.arc-side-panel {
+  display: flex;
+  flex-direction: column;
+  width: 384px;
+  min-width: 384px;
+  height: 100%;
+  min-height: 0;
+}
+
+.arc-side-panel--split {
+  width: 420px;
+  min-width: 420px;
+}
+
+.is-sheet .arc-side-panel {
+  width: 100%;
+  min-width: 0;
+}
+
+.arc-side-panel__header {
+  flex: none;
+  padding: 1.5rem 1.5rem 0;
+}
+
+.arc-side-panel__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  padding: 1.25rem 1.5rem 1.5rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.arc-side-panel__footer {
+  flex: none;
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 1rem 1.5rem max(1.25rem, env(safe-area-inset-bottom));
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.arc-side-panel__footer > :only-child {
+  flex: 1;
 }
