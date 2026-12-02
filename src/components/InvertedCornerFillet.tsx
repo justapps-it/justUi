@@ -1,4 +1,5 @@
 // Da login.ticly.it/src/app/dashboard/page.tsx
+/** @deprecated Sconsigliato: continua a funzionare, ma non viene più aggiornato. */
 export function InvertedCornerFillet({
   position = "bottom-right",
   size = 12,

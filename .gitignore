@@ -3,3 +3,11 @@ dist/
 docs/dist/
 .DS_Store
 *.tgz
+.swiftpm/
+.build/
+
+# Android
+android/.gradle/
+android/.kotlin/
+android/**/build/
+android/local.properties

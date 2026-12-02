@@ -1,7 +1,8 @@
 // Compila la documentazione in una cartella statica (HTML, CSS e un solo file JS).
-// Uso: npm run docs -- --out ../ArcBase/ui/docs
+// Uso: npm run docs -- --out ../uisite/docs
 import { build } from "esbuild";
-import { copyFile, mkdir, readFile, writeFile } from "node:fs/promises";
+import { createHash } from "node:crypto";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -29,10 +30,20 @@ await build({
   logLevel: "warning",
 });
 
-// Gli stili della libreria: CSS di login + aggiunte, come in dist/styles.css
-const css = (await readFile(join(root, "src/styles/styles.css"), "utf8")) + (await readFile(join(root, "src/styles/additions.css"), "utf8"));
+// Gli stili della libreria: CSS di login + aggiunte + mobile, come in dist/styles.css
+const css = (await Promise.all(["styles", "additions", "mobile"].map((f) => readFile(join(root, `src/styles/${f}.css`), "utf8")))).join("");
 await writeFile(join(out, "styles.css"), css);
-await copyFile(join(root, "docs/docs.css"), join(out, "docs.css"));
-await copyFile(join(root, "docs/index.html"), join(out, "index.html"));
+const docsCss = (await Promise.all(["docs", "demos"].map((f) => readFile(join(root, `docs/${f}.css`), "utf8")))).join("\n");
+await writeFile(join(out, "docs.css"), docsCss);
+
+// Ogni link porta l'impronta del file: dopo un aggiornamento il browser non usa la copia vecchia
+const stamp = (content) => createHash("sha256").update(content).digest("hex").slice(0, 10);
+let html = await readFile(join(root, "docs/index.html"), "utf8");
+for (const [attr, file] of [["href", "styles.css"], ["href", "docs.css"], ["src", "docs.js"]]) {
+  const ref = `${attr}="${file}"`;
+  if (!html.includes(ref)) throw new Error(`docs/index.html non contiene ${ref}`);
+  html = html.replace(ref, `${attr}="${file}?v=${stamp(await readFile(join(out, file)))}"`);
+}
+await writeFile(join(out, "index.html"), html);
 
 console.log(`Documentazione pronta in ${out}`);

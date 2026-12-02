@@ -1,9 +1,9 @@
-// Documentazione di arc UI: ogni anteprima usa i componenti veri della libreria
+// Documentazione di just UI: ogni anteprima usa i componenti veri della libreria
 import { useEffect, useMemo, useState, type MouseEvent, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import {
-  ArrowRight, Bell, Coffee, CreditCard, Download, ExternalLink, Globe, Key, KeyRound, Laptop, LayoutDashboard,
-  LogOut, Mail, Moon, Music, ShieldCheck, Sparkles, User, X, Zap,
+  ArrowRight, Bell, CreditCard, Download, ExternalLink, Globe, Key, KeyRound, Laptop, LayoutDashboard,
+  LogOut, Mail, Moon, Music, Pencil, ShieldCheck, Sparkles, User, X, Zap,
 } from "lucide-react";
 import {
   AccountChip, AccordionFooter, AccordionText, Alert, AppRedirectChip, AppWindow, BackupCodes, BottomSheet,
@@ -12,12 +12,15 @@ import {
   DrawerSectionTitle, FeatureList, FeatureRow, Field, FormFooter, FormHeader, GlassPanel, HealthBar,
   IconButton, Input, InvertedCornerFillet, List, ListEmpty, ListItem, ListRow, ListRowGroup, Logo, MainContent,
   Metric, ModularPanel, Notice, OverviewEmptyState, PanelHero, PasswordInput, PRESSABLE_WIDGETS, Price,
-  ProfileHero, SearchBar, Sidebar, SidebarFooter, SidebarLogout, SidebarNav, SidebarNavItem, SidebarUser,
-  Spinner, SplitWindow, Standby, StatusPill, Tag, TokenBox, View, ViewHeader, WallpaperPicker,
-  WidgetContent, WidgetCustomizer, WidgetSquircle, WidgetTile, type DashboardWidgetConfig, type WidgetContext,
+  ProfileHero, SearchBar, Sidebar, SidePanel, SidebarFooter, SidebarLogout, SidebarNav, SidebarNavItem, SidebarUser,
+  Spinner, SplitWindow, Standby, StatusPill, Tag, TokenBox, View, ViewHeader, WALLPAPER_PRESETS, WallpaperPicker,
+  WidgetContent, WidgetCustomizer, WidgetSquircle, WidgetTile, useSidePanel, type DashboardWidgetConfig, type WidgetContext,
 } from "../src";
+import {
+  APPBAR_ITEM, CALENDAR_SECTION, FAB_ITEM, LIST_ACTIONS_ITEM, MESSAGEBAR_ITEM, SCREEN_ITEM, SETTINGS_ITEM, SKELETON_ITEM, SLIDE_ITEM, TABBAR_ITEM, TOAST_ITEM, VIEW_ITEM,
+} from "./shared-items";
 
-const WALLPAPER = "linear-gradient(rgba(0, 0, 0, 0.14), rgba(0, 0, 0, 0.36)), url('../../assets/dolomiti-hero.jpg') center/cover no-repeat, #07090e";
+const WALLPAPER = "linear-gradient(rgba(0, 0, 0, 0.14), rgba(0, 0, 0, 0.36)), url('../assets/dolomiti-hero.jpg') center/cover no-repeat, #07090e";
 const noop = () => {};
 
 /* ───────────── Parti della pagina ───────────── */
@@ -33,10 +36,17 @@ function highlight(code: string) {
   });
 }
 
+/** Nei testi, quello tra `apici` diventa codice */
+function rich(text: ReactNode): ReactNode {
+  if (typeof text !== "string") return text;
+  return text.split(/`([^`]+)`/g).map((part, i) => (i % 2 ? <code key={i}>{part}</code> : part));
+}
+
 function Code({ code }: { code: string }) {
   const [copied, setCopied] = useState(false);
   return (
     <div className="doc-code">
+      <div className="doc-label">Codice</div>
       <button
         type="button"
         className="doc-copy"
@@ -59,7 +69,11 @@ type PropRow = [name: string, type: string, description: string];
 
 function Props({ rows }: { rows: PropRow[] }) {
   return (
-    <div className="doc-props-wrap">
+    <details className="doc-props-box">
+      <summary>
+        Proprietà <span>{rows.length}</span>
+      </summary>
+      <div className="doc-props-wrap">
       <table className="doc-props">
         <thead>
           <tr>
@@ -78,7 +92,8 @@ function Props({ rows }: { rows: PropRow[] }) {
           ))}
         </tbody>
       </table>
-    </div>
+      </div>
+    </details>
   );
 }
 
@@ -87,31 +102,102 @@ const stopLinks = (e: MouseEvent) => {
   if ((e.target as HTMLElement).closest("a")) e.preventDefault();
 };
 
-interface DocItem {
+export interface DocItem {
   id: string;
   title: string;
   names: string[];
+  /** Una frase: a cosa serve */
   description: ReactNode;
+  /** I dettagli, uno per punto */
+  tips?: string[];
   preview?: ReactNode;
   stage?: "plain" | "start" | "wallpaper" | "full";
-  code: string;
+  code?: string;
   props?: PropRow[];
   /** Componente sconsigliato: mostra l'etichetta e l'avviso */
   deprecated?: ReactNode;
+  /** Nomi su iPhone (SwiftUI) e Android (Compose). Senza, il componente è solo per il web. "soon" = in arrivo */
+  platforms?: { ios?: string; android?: string };
 }
 
-function Item({ item }: { item: DocItem }) {
+/* I loghi delle piattaforme, disegnati in SVG: niente immagini da scaricare */
+function WebLogo() {
+  return (
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="9.5" />
+      <path d="M2.5 12h19M12 2.5c2.6 2.6 3.9 5.8 3.9 9.5s-1.3 6.9-3.9 9.5c-2.6-2.6-3.9-5.8-3.9-9.5s1.3-6.9 3.9-9.5z" />
+    </svg>
+  );
+}
+
+function AppleLogo() {
+  return (
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">
+      <path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.913 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701" />
+    </svg>
+  );
+}
+
+function AndroidLogo() {
+  return (
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+      <path d="M7.6 10.2 5.4 6.6M16.4 10.2l2.2-3.6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+      <path fill="currentColor" fillRule="evenodd" d="M2.5 18.5a9.5 9.5 0 0 1 19 0zM8.4 13.4a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2zm7.2 0a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2z" />
+    </svg>
+  );
+}
+
+const PLATFORMS = [
+  { key: "web", label: "Web", Logo: WebLogo },
+  { key: "ios", label: "iPhone", Logo: AppleLogo },
+  { key: "android", label: "Android", Logo: AndroidLogo },
+] as const;
+
+/** Dove c'è il componente: web, iPhone e Android, con il logo e il nome da usare su ognuno */
+function Platforms({ item }: { item: DocItem }) {
+  const p = item.platforms ?? {};
+  const names: Record<string, string | undefined> = { web: item.names.join(", "), ios: p.ios, android: p.android };
+  return (
+    <div className="doc-platforms" aria-label="Dove c'è">
+      {PLATFORMS.map(({ key, label, Logo }) => {
+        const name = names[key];
+        const state = name === "soon" ? "is-soon" : name ? "is-on" : "is-off";
+        return (
+          <div key={key} className={`doc-platform is-${key} ${state}`}>
+            <span className="doc-platform-logo">
+              <Logo />
+            </span>
+            <span className="doc-platform-text">
+              <b>
+                {label}
+                <em>{name === "soon" ? "In arrivo" : name ? "Disponibile" : "Non disponibile"}</em>
+              </b>
+              {name && name !== "soon" && <code>{name}</code>}
+            </span>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+function Item({ item, platforms = true }: { item: DocItem; platforms?: boolean }) {
   const stageClass = item.stage === "start" ? "is-start" : item.stage === "wallpaper" ? "is-wallpaper" : item.stage === "full" ? "is-full" : "";
   return (
     <article className="doc-item" id={item.id}>
       <h3>
         {item.title}
-        {item.names.map((n) => (
-          <code key={n}>{n}</code>
-        ))}
         {item.deprecated && <span className="doc-deprecated-badge">Deprecato</span>}
       </h3>
-      <p>{item.description}</p>
+      <p className="doc-lead">{rich(item.description)}</p>
+      {item.tips && item.tips.length > 0 && (
+        <ul className="doc-tips">
+          {item.tips.map((t) => (
+            <li key={t}>{rich(t)}</li>
+          ))}
+        </ul>
+      )}
+      {platforms && item.names.length > 0 && <Platforms item={item} />}
       {item.deprecated && (
         <div className="doc-deprecated" role="note">
           <strong>Sconsigliato.</strong> {item.deprecated}
@@ -123,10 +209,154 @@ function Item({ item }: { item: DocItem }) {
             {item.preview}
           </div>
         )}
-        <Code code={item.code} />
+        {item.code && <Code code={item.code} />}
       </div>
       {item.props && <Props rows={item.props} />}
     </article>
+  );
+}
+
+/* ───────────── Prompt per l'AI ───────────── */
+
+// L'elenco dei componenti nasce dalla documentazione stessa, così resta sempre aggiornato
+function componentList() {
+  return SECTIONS.filter((s) => s.id !== "inizia")
+    .map((s) => {
+      const rows = s.items.map((i) => {
+        const names = i.names.filter((n) => /^[A-Z]|^use/.test(n)).join(", ");
+        const text = [i.description, ...(i.tips ?? [])].filter((t): t is string => typeof t === "string").join(" ");
+        const note = text ? ` — ${text.replace(/`/g, "")}` : "";
+        return `- ${i.title}${names ? ` (${names})` : ""}${i.deprecated ? " [DEPRECATO, non usarlo]" : ""}${note}`;
+      });
+      return `${s.title}:\n${rows.join("\n")}`;
+    })
+    .join("\n\n");
+}
+
+const AI_RULES = [
+  "Usa i componenti di @justapps-it/ui invece di riscriverli: niente Tailwind, niente shadcn/ui, niente altre librerie di componenti.",
+  "Importa gli stili una sola volta nel layout principale: import \"@justapps-it/ui/styles.css\".",
+  "Il pacchetto è già marcato \"use client\": nei file che usano stato o eventi aggiungi comunque \"use client\" in cima (Next.js App Router).",
+  "Lo stile è vetro scuro su uno sfondo fotografico: testo bianco, pannelli sfocati, niente sfondi chiari. Lo sfondo a tutta pagina è DesktopViewport.",
+  "Pagine di accesso e moduli brevi: SplitWindow con PanelHero e FeatureList a sinistra, FormHeader, Field e Input a destra.",
+  "Dashboard: AppWindow con Sidebar (SidebarNav, SidebarNavItem, SidebarFooter) e MainContent con View e ViewHeader. ViewHeader su schermo largo è un'intestazione classica (titolo a sinistra, bottoni a destra), sotto i 700px diventa l'app bar; le azioni vanno in actions come { icon, label, onClick }.",
+  "Scelte tra poche opzioni: ButtonGroup con ButtonGroupItem (orientation \"horizontal\" per le barre, \"vertical\" per i menu).",
+  "Impostazioni ed elenchi, nei siti e nelle app: sempre List con ListItem (title, description, trailing, onClick o href; i figli lo rendono una fisarmonica; actions fa uscire le azioni scorrendo la riga). Interruttori: SettingRow dentro List. Caricamento: SkeletonList.",
+  "Vedere o modificare un elemento senza cambiare pagina: useSidePanel e SidePanel dentro AppWindow, dopo MainContent; passa panel.windowProps ad AppWindow e panel.mainProps a MainContent.",
+  "App a tutto schermo: MobileScreen con AppBar in header, TabBar in footer e Fab in floating. Gli stessi componenti (List, AppBar, TabBar, toast) valgono anche nei siti: non esistono versioni mobile a parte.",
+  "Messaggi: toast(\"Fatto\") per gli esiti passeggeri (con { undo } per Annulla: elimina subito senza chiedere conferma), Notice dentro le sezioni, Alert per gli errori dei moduli, StatusPill per gli stati.",
+  "Icone: lucide-react. Testi dell'interfaccia nella lingua dell'utente.",
+];
+
+const AI_EXAMPLE = `"use client"
+
+import { AppWindow, MainContent, Sidebar, SidebarNav, SidebarNavItem, View, ViewHeader, List, ListItem, SidePanel, useSidePanel, Field, Input, Button } from "@justapps-it/ui"
+import { Globe } from "lucide-react"
+
+export function Servizi({ servizi }: { servizi: { id: string; nome: string }[] }) {
+  const panel = useSidePanel<{ id: string; nome: string }>()
+  return (
+    <AppWindow {...panel.windowProps}>
+      <Sidebar>
+        <SidebarNav>
+          <SidebarNavItem icon={<Globe size={18} />} active>Servizi</SidebarNavItem>
+        </SidebarNav>
+      </Sidebar>
+      <MainContent {...panel.mainProps}>
+        <View>
+          <ViewHeader title="Servizi" subtitle="I servizi collegati" />
+          <List variant="compact">
+            {servizi.map((s) => <ListItem key={s.id} title={s.nome} onClick={() => panel.show(s)} />)}
+          </List>
+        </View>
+      </MainContent>
+      <SidePanel open={panel.open} onClose={panel.close} title={panel.item?.nome} footer={<Button onClick={panel.close}>Salva</Button>}>
+        <Field label="Nome"><Input value={panel.item?.nome ?? ""} onChange={(e) => panel.item && panel.update({ ...panel.item, nome: e.target.value })} /></Field>
+      </SidePanel>
+    </AppWindow>
+  )
+}`;
+
+// Claude lavora meglio con le parti del prompt chiuse in tag XML
+function claudePrompt() {
+  return `Lavoriamo con just UI (@justapps-it/ui), la libreria di componenti React in vetro. Quando scrivi o modifichi interfacce in questo progetto, usa questi componenti.
+
+<libreria>
+Pacchetto: @justapps-it/ui (npm install github:justapps-it/justUi)
+Richiede: React 19 e Next.js 15 o successivo
+Codice e guida: https://github.com/justapps-it/justUi
+</libreria>
+
+<regole>
+${AI_RULES.map((r) => `- ${r}`).join("\n")}
+</regole>
+
+<componenti>
+${componentList()}
+</componenti>
+
+<esempio>
+${AI_EXAMPLE}
+</esempio>
+
+Se un componente che ti serve non è nell'elenco, dimmelo prima di crearne uno nuovo, e costruiscilo con lo stesso stile (vetro scuro, angoli grandi all'esterno e piccoli dove i pezzi si toccano).`;
+}
+
+// Gemini segue bene i prompt divisi in sezioni Markdown, con il compito in cima
+function geminiPrompt() {
+  return `# Ruolo
+Sei uno sviluppatore React che usa just UI (@justapps-it/ui), la libreria di componenti in vetro.
+
+# Compito
+Quando scrivi o modifichi interfacce in questo progetto, costruiscile con i componenti di just UI.
+
+# Libreria
+- Pacchetto: @justapps-it/ui (npm install github:justapps-it/justUi)
+- Richiede: React 19 e Next.js 15 o successivo
+- Codice e guida: https://github.com/justapps-it/justUi
+
+# Regole
+${AI_RULES.map((r, i) => `${i + 1}. ${r}`).join("\n")}
+
+# Componenti
+${componentList()}
+
+# Esempio
+\`\`\`tsx
+${AI_EXAMPLE}
+\`\`\`
+
+# Se manca qualcosa
+Se un componente che ti serve non è nell'elenco, chiedimelo prima di crearne uno nuovo, e costruiscilo con lo stesso stile: vetro scuro, angoli grandi all'esterno e piccoli dove i pezzi si toccano.`;
+}
+
+function AiPromptDemo() {
+  const [ai, setAi] = useState("claude");
+  const [copied, setCopied] = useState(false);
+  const prompt = ai === "claude" ? claudePrompt() : geminiPrompt();
+  const copy = () => {
+    navigator.clipboard?.writeText(prompt);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1600);
+  };
+  return (
+    <div className="doc-ai">
+      <div className="doc-ai-bar">
+        <ButtonGroup orientation="horizontal" value={ai} onValueChange={setAi} aria-label="Assistente">
+          <ButtonGroupItem value="claude">Claude</ButtonGroupItem>
+          <ButtonGroupItem value="gemini">Gemini</ButtonGroupItem>
+        </ButtonGroup>
+        <Button onClick={copy}>{copied ? "Copiato" : "Copia il prompt"}</Button>
+      </div>
+      <p className="doc-ai-hint">
+        {ai === "claude"
+          ? "Incollalo all'inizio della chat, o nel file CLAUDE.md del progetto se usi Claude Code."
+          : "Incollalo all'inizio della chat, nelle istruzioni di un Gem o nel file GEMINI.md se usi Gemini CLI."}
+      </p>
+      <pre className="doc-ai-prompt">
+        <code>{prompt}</code>
+      </pre>
+    </div>
   );
 }
 
@@ -225,6 +455,70 @@ function AppDemo() {
   );
 }
 
+type Servizio = { id: string; nome: string; indirizzo: string };
+const SERVIZI: Servizio[] = [
+  { id: "drive", nome: "ticly Drive", indirizzo: "https://drive.ticly.it" },
+  { id: "mail", nome: "ticly Mail", indirizzo: "https://mail.ticly.it" },
+  { id: "cal", nome: "Calendario", indirizzo: "https://cal.ticly.it" },
+];
+
+function SidePanelDemo() {
+  const [servizi, setServizi] = useState(SERVIZI);
+  const panel = useSidePanel<Servizio>();
+  const bozza = panel.item;
+  const salva = () => {
+    if (bozza) setServizi((tutti) => tutti.map((x) => (x.id === bozza.id ? bozza : x)));
+    panel.close();
+  };
+  return (
+    <DesktopViewport wallpaper={WALLPAPER}>
+      <AppWindow initial={false} {...panel.windowProps}>
+        <Sidebar>
+          <Logo href="#" style={{ fontSize: "1.8rem", paddingLeft: "0.5rem", marginBottom: "0.5rem" }} />
+          <SidebarNav>
+            <SidebarNavItem icon={<Globe size={18} />} active>Servizi</SidebarNavItem>
+            <SidebarNavItem icon={<User size={18} />}>Utenti</SidebarNavItem>
+          </SidebarNav>
+        </Sidebar>
+        <MainContent {...panel.mainProps}>
+          <View>
+            <ViewHeader title="Servizi" subtitle="Clicca un servizio per modificarlo nel pannello laterale" />
+            <List variant="compact">
+              {servizi.map((x) => (
+                <ListItem key={x.id} icon={<Globe size={18} />} title={x.nome} description={x.indirizzo} onClick={() => panel.show(x)} />
+              ))}
+            </List>
+          </View>
+        </MainContent>
+        <SidePanel
+          open={panel.open}
+          onClose={panel.close}
+          icon={Pencil}
+          title={bozza?.nome || "Servizio"}
+          subtitle="Le modifiche valgono dopo Salva"
+          footer={
+            <>
+              <Button variant="secondary" onClick={panel.close}>Annulla</Button>
+              <Button onClick={salva}>Salva</Button>
+            </>
+          }
+        >
+          {bozza && (
+            <>
+              <Field label="Nome" htmlFor="doc-sp-nome">
+                <Input id="doc-sp-nome" value={bozza.nome} onChange={(e) => panel.update({ ...bozza, nome: e.target.value })} />
+              </Field>
+              <Field label="Indirizzo" htmlFor="doc-sp-url">
+                <Input id="doc-sp-url" icon={Globe} value={bozza.indirizzo} onChange={(e) => panel.update({ ...bozza, indirizzo: e.target.value })} />
+              </Field>
+            </>
+          )}
+        </SidePanel>
+      </AppWindow>
+    </DesktopViewport>
+  );
+}
+
 function SheetDemo() {
   const [open, setOpen] = useState(false);
   return (
@@ -278,11 +572,23 @@ function SearchDemo() {
   );
 }
 
+// I preset della libreria puntano alle foto di login (/dolomiti-default.jpg…): qui le anteprime usano le miniature del sito
+const THUMBS: Record<string, string> = {
+  "/dolomiti-default.jpg": "dolomiti-tramonto-thumb",
+  "/dolomiti-tre-cime.jpg": "dolomiti-tre-cime-thumb",
+  "/dolomiti-kronplatz.jpg": "dolomiti-kronplatz-thumb",
+  "/dolomiti.jpg": "dolomiti-sassolungo-thumb",
+};
+const DOC_PRESETS = WALLPAPER_PRESETS.map((w) => ({
+  ...w,
+  preview: w.preview.replace(/url\('(\/[^']+)'\)/, (found, path: string) => (THUMBS[path] ? `url('../assets/${THUMBS[path]}.jpg')` : found)),
+}));
+
 function WallpaperDemo() {
   const [wp, setWp] = useState("dolomiti");
   return (
     <div style={{ width: "100%", maxWidth: 760 }}>
-      <WallpaperPicker value={wp} onValueChange={setWp} />
+      <WallpaperPicker presets={DOC_PRESETS} value={wp} onValueChange={setWp} />
       <p className="doc-note" style={{ marginTop: 12 }}>Selezionato: <code>{wp}</code>. Nel tuo progetto passa lo sfondo a <code>DesktopViewport</code> con <code>getWallpaperStyle(id)</code>.</p>
     </div>
   );
@@ -332,7 +638,7 @@ function CustomizerDemo() {
 
 /* ───────────── Contenuti ───────────── */
 
-interface DocSection {
+export interface DocSection {
   id: string;
   title: string;
   intro: ReactNode;
@@ -343,26 +649,24 @@ const SECTIONS: DocSection[] = [
   {
     id: "inizia",
     title: "Inizia",
-    intro: "arc UI sono i componenti custom di login.ticly.it, raccolti in una libreria React. Servono un progetto Next.js 15 o successivo e React 19. Non serve Tailwind.",
+    intro: "just UI è una libreria di componenti React per siti e app: finestre in vetro, bottoni, liste, calendari e widget. Qui trovi come installarla e ogni componente con un'anteprima da provare e il codice da copiare.",
     items: [
       {
         id: "installazione",
         title: "Installazione",
-        names: ["@arcbaseorg/ui"],
-        description: "Installa il pacchetto da npm. Le dipendenze (Framer Motion e Lucide) arrivano insieme.",
-        code: "npm install @arcbaseorg/ui",
+        names: ["@justapps-it/ui"],
+        description: "Installa just UI nel tuo progetto con un solo comando.",
+        tips: ["Servono React 19 e Next.js 15 o successivo. Tailwind non serve.", "Framer Motion e le icone Lucide arrivano insieme, non devi installarle tu."],
+        code: "npm install github:justapps-it/justUi",
       },
       {
         id: "configurazione",
         title: "Configurazione",
         names: ["styles.css"],
-        description: (
-          <>
-            Importa gli stili una volta, nel layout principale. Gli sfondi delle Dolomiti puntano a <code>/dolomiti-default.jpg</code> e alle altre immagini di login: copiale nella cartella <code>public/</code> del progetto, o passa a <code>DesktopViewport</code> e <code>SplitWindow</code> uno sfondo tuo con la prop <code>wallpaper</code>.
-          </>
-        ),
+        description: "Importa lo stile una volta sola, nel layout principale dell'app.",
+        tips: ["Le foto delle Dolomiti usate come sfondo vanno copiate nella cartella `public/` del progetto.", "Vuoi un tuo sfondo? Passalo a `DesktopViewport` e `SplitWindow` con la prop `wallpaper`."],
         code: `// app/layout.tsx
-import "@arcbaseorg/ui/styles.css"
+import "@justapps-it/ui/styles.css"
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -373,10 +677,20 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 }`,
       },
       {
+        id: "con-l-ai",
+        title: "Con l'AI",
+        names: ["Claude", "Gemini"],
+        description: "Un testo pronto da dare al tuo assistente AI, così scrive codice con just UI invece di inventare componenti.",
+        tips: ["Scegli Claude o Gemini: il testo si adatta a ognuno.", "Copialo e incollalo all'inizio della conversazione."],
+        stage: "start",
+        preview: <AiPromptDemo />,
+      },
+      {
         id: "primo-esempio",
         title: "Primo esempio",
         names: ["\"use client\""],
-        description: "I componenti hanno stato e animazioni, quindi vanno usati in componenti client. Il pacchetto è già marcato \"use client\".",
+        description: "Il punto di partenza più semplice: due bottoni in una pagina.",
+        tips: ["I componenti hanno stato e animazioni: usali in file che iniziano con `\"use client\"`."],
         preview: (
           <div style={{ display: "flex", gap: 12 }}>
             <Button>Primario</Button>
@@ -385,7 +699,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         ),
         code: `"use client"
 
-import { Button } from "@arcbaseorg/ui"
+import { Button } from "@justapps-it/ui"
 
 export function Azioni() {
   return (
@@ -401,13 +715,14 @@ export function Azioni() {
   {
     id: "finestre",
     title: "Finestre e layout",
-    intro: "Le finestre in vetro sopra il wallpaper: la split window della pagina di accesso e la finestra app della dashboard, con sidebar, contenuti e pannelli laterali.",
+    intro: "Le strutture che tengono insieme una pagina: le finestre, le viste con il titolo, la barra in alto e quella in basso.",
     items: [
       {
         id: "split-window",
         title: "Split window",
         names: ["SplitWindow"],
-        description: "La finestra divisa in due della pagina di accesso: presentazione a sinistra, modulo a destra. Sotto gli 860px resta solo il pannello destro.",
+        description: "Una finestra divisa in due: presentazione a sinistra, modulo a destra. Fatta per le pagine di accesso e registrazione.",
+        tips: ["Sotto gli 860px di larghezza resta solo il modulo."],
         stage: "full",
         preview: <LoginDemo />,
         code: `<SplitWindow
@@ -445,7 +760,8 @@ export function Azioni() {
         id: "finestra-app",
         title: "Finestra app",
         names: ["DesktopViewport", "AppWindow", "Sidebar", "MainContent", "Drawer"],
-        description: "La finestra della dashboard: sidebar con la navigazione a corner game, area dei contenuti e un pannello laterale che si apre accanto. Prova le voci della sidebar e il pulsante Configura 2FA.",
+        description: "La finestra di una dashboard: menu a sinistra, contenuti al centro e un pannello che si apre di lato.",
+        tips: ["Prova a cliccare le voci del menu e il bottone «Configura 2FA»."],
         stage: "full",
         preview: <AppDemo />,
         code: `<DesktopViewport>
@@ -482,41 +798,16 @@ export function Azioni() {
           ["Drawer.variant", "\"panel\" | \"split\"", "Pannello da 384px (personalizzazione) o da 420px (2FA)."],
         ],
       },
-      {
-        id: "viste",
-        title: "Viste",
-        names: ["View", "ViewHeader"],
-        description: "Contenitore e intestazione di una sezione. Con actions il titolo va a sinistra e le azioni a destra; i children finiscono sotto il sottotitolo.",
-        stage: "start",
-        preview: (
-          <View animated={false} style={{ padding: 0 }}>
-            <ViewHeader title="I tuoi Vantaggi" subtitle="Servizi inclusi nel tuo account ticly PRO" actions={<Button variant="secondary" size="sm"><span>Vedi Piani</span><ExternalLink size={13} /></Button>} />
-            <ViewHeader title="Sicurezza & Autenticazione" subtitle="Proteggi il tuo account">
-              <HealthBar value={80} />
-            </ViewHeader>
-          </View>
-        ),
-        code: `<View>
-  <ViewHeader
-    title="I tuoi Vantaggi"
-    subtitle="Servizi inclusi nel tuo account ticly PRO"
-    actions={<Button variant="secondary" size="sm">Vedi Piani</Button>}
-  />
-  <ViewHeader title="Sicurezza & Autenticazione" subtitle="Proteggi il tuo account">
-    <HealthBar value={80} />
-  </ViewHeader>
-</View>`,
-        props: [
-          ["View.animated", "boolean", "Dissolvenza d'ingresso. Default true."],
-          ["ViewHeader.title / subtitle", "ReactNode", "Titolo grande e sottotitolo grigio."],
-          ["ViewHeader.actions", "ReactNode", "Azioni a destra del titolo."],
-        ],
-      },
+      VIEW_ITEM,
+      APPBAR_ITEM,
+      TABBAR_ITEM,
+      SCREEN_ITEM,
       {
         id: "pannelli",
         title: "Pannelli",
         names: ["GlassPanel", "ModularPanel", "CornerGroup"],
-        description: "Il pannello in vetro di piani e checkout, e i pannelli raggruppati con angoli esterni grandi e interni piccoli (in colonna o in riga).",
+        description: "Riquadri in vetro per raggruppare informazioni, da soli o uno accanto all'altro.",
+        tips: ["Quando sono raggruppati, gli angoli esterni sono molto tondi e quelli in mezzo quasi dritti: sembrano un pezzo unico."],
         stage: "start",
         preview: (
           <div style={{ display: "grid", gap: 16 }}>
@@ -545,7 +836,8 @@ export function Azioni() {
         id: "barra-mobile",
         title: "Barra mobile",
         names: ["MobileHeaderBar"],
-        description: "La barra in alto della dashboard su telefono: menu, titolo e avatar. È trasparente in cima e diventa sfocata quando si scorre. Si vede solo sotto gli 860px, per questo qui c'è solo il codice.",
+        description: "La barra in alto della dashboard sul telefono: menu, titolo e avatar.",
+        tips: ["È trasparente in cima alla pagina e diventa sfocata quando scorri.", "Si vede solo sotto gli 860px, per questo qui c'è solo il codice."],
         code: `<MainContent onScroll={(e) => setScrolled(e.currentTarget.scrollTop > 8)}>
   <MobileHeaderBar
     title="Sicurezza"
@@ -565,13 +857,14 @@ export function Azioni() {
   {
     id: "controlli",
     title: "Controlli",
-    intro: "Bottoni, gruppi di bottoni connessi, campi e selettori.",
+    intro: "Bottoni, campi e selettori.",
     items: [
       {
         id: "bottoni",
         title: "Bottoni",
         names: ["Button", "ButtonLink"],
-        description: "I bottoni a pillola della dashboard e dell'accesso. Tre varianti e tre misure; block li allarga a tutta la riga. ButtonLink è lo stesso bottone come link.",
+        description: "I bottoni a pillola per le azioni.",
+        tips: ["Tre stili e tre misure. Con `block` il bottone occupa tutta la riga.", "`ButtonLink` è lo stesso bottone, ma porta a un'altra pagina."],
         preview: (
           <>
             <Button>Primario</Button>
@@ -598,7 +891,8 @@ export function Azioni() {
         id: "bottoni-connessi",
         title: "Bottoni connessi",
         names: ["ButtonGroup", "ButtonGroupItem"],
-        description: "Bottoni uniti con il corner game: angoli esterni grandi e interni piccoli; il selezionato diventa una pillola e i vicini si modellano attorno. Verticali come la sidebar, o orizzontali. Senza value sono semplici azioni.",
+        description: "Bottoni uniti in un blocco per scegliere una sola opzione, come le voci di un menu.",
+        tips: ["Quello scelto diventa una pillola e i vicini si adattano attorno.", "Funzionano in colonna, come un menu laterale, o in riga.", "Senza `value` sono semplici bottoni uniti, senza scelta."],
         stage: "start",
         preview: (
           <div style={{ display: "flex", gap: 24, flexWrap: "wrap", alignItems: "flex-start" }}>
@@ -654,7 +948,8 @@ export function Azioni() {
         id: "altri-bottoni",
         title: "Altri bottoni",
         names: ["CtaButton", "CirButton", "IconButton"],
-        description: "Il bottone grande delle pagine piani e checkout (occupa tutta la larghezza), la pillola bianca con freccia e il pulsante quadrato con icona dei pannelli.",
+        description: "Tre bottoni per casi particolari.",
+        tips: ["Il bottone grande che occupa tutta la larghezza, per l'azione principale di una pagina.", "La pillola bianca con la freccia.", "Il bottone quadrato con solo l'icona."],
         preview: (
           <>
             <div style={{ display: "flex", gap: 12, width: 420 }}>
@@ -680,7 +975,8 @@ export function Azioni() {
         id: "campi",
         title: "Campi",
         names: ["Field", "Input", "PasswordInput"],
-        description: "Etichetta maiuscola con elemento a destra opzionale, campo con icona e password con il pulsante per mostrarla.",
+        description: "I campi di un modulo: etichetta, campo con icona e password.",
+        tips: ["Accanto all'etichetta puoi mettere un elemento, per esempio «Password dimenticata?».", "Il campo password ha il tasto per mostrarla."],
         stage: "start",
         preview: (
           <div style={{ display: "flex", flexDirection: "column", gap: "1.1rem", maxWidth: 390 }}>
@@ -708,7 +1004,8 @@ export function Azioni() {
         id: "codice-2fa",
         title: "Codice 2FA",
         names: ["CodeInput"],
-        description: "Il codice grande e centrato della verifica in due passaggi. onValueChange riceve solo le cifre; con backup accetta i codici XXXX-XXXX in maiuscolo.",
+        description: "Il campo per il codice della verifica in due passaggi, grande e centrato.",
+        tips: ["`onValueChange` riceve solo le cifre.", "Con `backup` accetta anche i codici di recupero, nel formato XXXX-XXXX."],
         preview: <CodeDemo />,
         code: `const [code, setCode] = useState("")
 
@@ -723,7 +1020,7 @@ export function Azioni() {
         id: "cir-tabs",
         title: "Tabs a pillola",
         names: ["CirTabs"],
-        description: "Il selettore a pillola con la scheda attiva bianca, in riga o in colonna.",
+        description: "Un selettore a pillola con la scheda scelta in bianco, in riga o in colonna.",
         deprecated: (
           <>
             Continua a funzionare, ma per i nuovi progetti usa i <a href="#bottoni-connessi">bottoni connessi</a> (<code>ButtonGroup</code>), orizzontali o verticali.
@@ -754,18 +1051,23 @@ export function Azioni() {
           ["vertical", "boolean", "In colonna."],
         ],
       },
+      FAB_ITEM,
+      MESSAGEBAR_ITEM,
+      SLIDE_ITEM,
     ],
   },
   {
     id: "liste",
     title: "Liste",
-    intro: "Elenchi di righe connesse con il corner game. Ogni riga può essere statica, cliccabile o a fisarmonica: basta darle un contenuto. I clic su bottoni e link dentro la riga non la aprono.",
+    intro: "Una sola lista per siti e app. Ogni riga può essere solo testo, un link, una fisarmonica che si apre, o avere azioni nascoste.",
     items: [
       {
         id: "lista",
         title: "Lista",
         names: ["List", "ListItem"],
-        description: "La variante stack, quella delle sezioni Vantaggi, Sicurezza e Profilo. Qui una riga statica, una cliccabile e una a fisarmonica.",
+        platforms: { ios: "JustList, JustRow", android: "soon" },
+        description: "La lista di base: righe unite in un unico blocco.",
+        tips: ["Una riga può essere solo testo, un link o una fisarmonica che si apre.", "Nell'anteprima trovi un esempio di ognuna."],
         stage: "start",
         preview: (
           <List>
@@ -802,13 +1104,16 @@ export function Azioni() {
           ["onClick / href", "() => void / string", "Riga cliccabile o link."],
           ["children", "ReactNode", "Contenuto che si apre: la riga diventa una fisarmonica."],
           ["open / defaultOpen / onOpenChange", "boolean", "Stato della fisarmonica, controllato o iniziale."],
+          ["actions", "{ icon, label, onClick, danger? }[]", "Azioni che escono scorrendo la riga: vedi Azioni sulle righe."],
         ],
       },
+      LIST_ACTIONS_ITEM,
       {
         id: "lista-piani",
         title: "Varianti per piano",
         names: ["tone", "highlighted", "Price", "Tag"],
-        description: "Come nella sezione Piani: bordo viola, oro o bianco per piano, il piano attivo evidenziato, il prezzo in evidenza e le piccole etichette accanto al nome.",
+        description: "Righe colorate per mettere in evidenza un piano o un'opzione.",
+        tips: ["Il bordo può essere viola, oro o bianco.", "La riga attiva è evidenziata, con il prezzo e le etichette accanto al nome."],
         stage: "start",
         preview: (
           <List>
@@ -851,7 +1156,8 @@ export function Azioni() {
         id: "lista-compatta",
         title: "Lista compatta",
         names: ["List variant=\"compact\""],
-        description: "Righe piccole, come i risultati della ricerca. Anche qui una riga può essere un link, un'azione o una fisarmonica.",
+        description: "Righe più piccole, per elenchi lunghi come i risultati di una ricerca.",
+        tips: ["Anche qui una riga può essere un link, un'azione o una fisarmonica."],
         stage: "start",
         preview: (
           <div style={{ maxWidth: 420 }}>
@@ -876,7 +1182,8 @@ export function Azioni() {
         id: "righe",
         title: "Righe di dispositivi",
         names: ["ListRowGroup", "ListRow", "ListEmpty"],
-        description: "Le righe separate dentro una sezione aperta, come l'elenco delle Passkey, e il riquadro tratteggiato per un elenco vuoto.",
+        description: "Righe separate per elencare oggetti, per esempio i dispositivi collegati.",
+        tips: ["Quando l'elenco è vuoto c'è il riquadro tratteggiato."],
         stage: "start",
         preview: (
           <div style={{ maxWidth: 560 }}>
@@ -903,7 +1210,7 @@ export function Azioni() {
         id: "dettagli",
         title: "Etichetta e valore",
         names: ["DetailRow", "Metric"],
-        description: "Righe etichetta/valore con separatore e il numero grande con etichetta.",
+        description: "Coppie di etichetta e valore, come «Piano: Pro», e numeri grandi con la loro etichetta.",
         stage: "start",
         preview: (
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 32, maxWidth: 640 }}>
@@ -920,6 +1227,8 @@ export function Azioni() {
 <DetailRow label="Piano" value="Pro" />
 <DetailRow label="Membro da" value="Gennaio 2026" />`,
       },
+      SETTINGS_ITEM,
+      SKELETON_ITEM,
     ],
   },
   {
@@ -931,7 +1240,8 @@ export function Azioni() {
         id: "intestazioni",
         title: "Logo e intestazioni",
         names: ["Logo", "PanelHero", "FormHeader", "FeatureRow"],
-        description: "Il logo testuale ticly, il titolo grande del pannello sinistro, il titolo del modulo e le righe con icona.",
+        description: "Il logo e i titoli di una pagina di accesso.",
+        tips: ["Il logo testuale, il titolo grande, il titolo del modulo e le righe con icona."],
         stage: "start",
         preview: (
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 32 }}>
@@ -944,7 +1254,7 @@ export function Azioni() {
             </div>
             <div>
               <FormHeader title="Accedi al tuo Account" description="Inserisci le tue credenziali per autenticarti">
-                <AppRedirectChip name="ArcBase" logo="../../assets/arcbase-logo.png" />
+                <AppRedirectChip name="just UI" logo="../assets/just-ui-icona-192.png" />
               </FormHeader>
             </div>
           </div>
@@ -968,7 +1278,7 @@ export function Azioni() {
         id: "account",
         title: "Account ricordato",
         names: ["AccountChip", "Alert", "FormFooter"],
-        description: "Il saluto sopra il modulo quando l'account è già noto, l'errore animato e la riga per registrarsi.",
+        description: "Per quando l'utente è già conosciuto: il saluto sopra il modulo, il messaggio d'errore e il link per registrarsi.",
         stage: "start",
         preview: (
           <div style={{ maxWidth: 390 }}>
@@ -989,7 +1299,8 @@ export function Azioni() {
         id: "profilo",
         title: "Profilo e ricerca",
         names: ["ProfileHero", "SearchBar", "OverviewEmptyState"],
-        description: "L'avatar grande con nome ed email e la ricerca a pillola con i risultati a tendina, come nella panoramica senza widget. Scrivi nella ricerca.",
+        description: "La foto del profilo con nome ed email, e una ricerca con i risultati che compaiono sotto.",
+        tips: ["Prova a scrivere nella ricerca."],
         preview: <SearchDemo />,
         code: `<OverviewEmptyState>
   <ProfileHero name={user.name} email={user.email} avatarSrc={user.avatar} />
@@ -1004,7 +1315,7 @@ export function Azioni() {
         id: "sfondi",
         title: "Sfondi",
         names: ["WallpaperPicker", "WallpaperSwatch"],
-        description: "La scelta dello sfondo del profilo, con le Dolomiti e il Nero Assoluto di login.",
+        description: "Per scegliere lo sfondo: le foto delle Dolomiti o il nero.",
         stage: "start",
         preview: <WallpaperDemo />,
         code: `const [sfondo, setSfondo] = useState("dolomiti")
@@ -1017,13 +1328,14 @@ export function Azioni() {
   {
     id: "stati",
     title: "Stati e pannelli",
-    intro: "Avvisi, indicatori, caricamento e pannelli che si aprono sopra i contenuti.",
+    intro: "Messaggi, caricamento e pannelli che si aprono sopra la pagina.",
     items: [
       {
         id: "avvisi",
         title: "Avvisi e indicatori",
         names: ["Notice", "StatusPill", "HealthBar", "Divider", "Spinner"],
-        description: "Esiti dentro le sezioni, pillole di stato, la barra della salute dell'account (verde da 80, gialla da 50), il separatore Oppure e il caricamento.",
+        description: "Messaggi ed etichette che dicono come stanno le cose.",
+        tips: ["Messaggi di esito, come riuscito o errore, dentro una sezione.", "Etichette a pillola per lo stato.", "La barra della salute dell'account: verde da 80, gialla da 50.", "Il separatore «Oppure» e l'indicatore di caricamento."],
         stage: "start",
         preview: (
           <div style={{ display: "grid", gap: 4, maxWidth: 560 }}>
@@ -1052,21 +1364,68 @@ export function Azioni() {
           ["Divider.label", "ReactNode", "Default \"Oppure\"."],
         ],
       },
+      TOAST_ITEM,
       {
         id: "bottom-sheet",
         title: "Bottom sheet",
         names: ["BottomSheet"],
-        description: "Il pannello che sale dal basso su mobile, con lo sfondo scuro. Si monta su <body>, quindi copre tutta la pagina.",
+        description: "Il pannello che sale dal basso sul telefono, con lo sfondo che si scurisce.",
+        tips: ["Copre tutta la pagina."],
         preview: <SheetDemo />,
         code: `<BottomSheet open={open} onClose={() => setOpen(false)} aria-label="Personalizza">
   <DrawerHeader title="Personalizza" onClose={() => setOpen(false)} />
 </BottomSheet>`,
       },
       {
+        id: "pannello-laterale",
+        title: "Pannello laterale",
+        names: ["SidePanel", "useSidePanel", "useCompactLayout"],
+        description: "Un pannello per vedere o modificare qualcosa senza cambiare pagina.",
+        tips: ["Sul computer entra da destra, accanto ai contenuti.", "Sul telefono, sotto gli 860px, sale dal basso.", "Si chiude con Esc. I bottoni in fondo restano sempre visibili."],
+        stage: "full",
+        preview: <SidePanelDemo />,
+        code: `const panel = useSidePanel<Servizio>()
+
+<AppWindow {...panel.windowProps}>
+  <Sidebar>…</Sidebar>
+  <MainContent {...panel.mainProps}>
+    {servizi.map((s) => (
+      <ListItem key={s.id} title={s.nome} onClick={() => panel.show(s)} />
+    ))}
+  </MainContent>
+  <SidePanel
+    open={panel.open}
+    onClose={panel.close}
+    icon={Pencil}
+    title={panel.item?.nome}
+    footer={
+      <>
+        <Button variant="secondary" onClick={panel.close}>Annulla</Button>
+        <Button onClick={salva}>Salva</Button>
+      </>
+    }
+  >
+    <Field label="Nome">
+      <Input value={panel.item?.nome} onChange={(e) => panel.update({ ...panel.item!, nome: e.target.value })} />
+    </Field>
+  </SidePanel>
+</AppWindow>`,
+        props: [
+          ["open / onClose", "boolean / () => void", "Aperto o chiuso; onClose arriva anche da Esc, dalla X e dal tocco fuori sul telefono."],
+          ["title / subtitle / icon", "ReactNode / ReactNode / LucideIcon", "L'intestazione (DrawerHeader)."],
+          ["footer", "ReactNode", "Azioni sempre visibili in fondo, di solito Annulla e Salva."],
+          ["variant", "\"panel\" | \"split\"", "384px (default) o 420px."],
+          ["compact", "boolean", "Forza il bottom sheet (true) o il pannello (false). Di default dipende dallo schermo."],
+          ["useSidePanel<T>()", "{ item, open, show, close, update, windowProps, mainProps }", "show(x) apre il pannello su x, update cambia la bozza, close chiude. windowProps va ad AppWindow, mainProps a MainContent."],
+          ["useCompactLayout(query?)", "boolean", "true sotto gli 860px (o la media query che passi)."],
+        ],
+      },
+      {
         id: "standby",
         title: "Standby",
         names: ["Standby"],
-        description: "L'orologio a tutto schermo sopra il wallpaper. Clicca per uscire.",
+        description: "Un orologio a tutto schermo sopra lo sfondo, come un salvaschermo.",
+        tips: ["Clicca per uscire."],
         stage: "full",
         preview: <StandbyDemo />,
         code: `<DesktopViewport>
@@ -1084,16 +1443,18 @@ export function Azioni() {
       },
     ],
   },
+  CALENDAR_SECTION,
   {
     id: "widget",
     title: "Widget della dashboard",
-    intro: "Copiati identici da login.ticly.it: tile in stile iOS con pressione lunga, trascinamento e ridimensionamento, il pannello di personalizzazione e i widget pronti.",
+    intro: "Widget come quelli della schermata Home di un telefono: si spostano, si ridimensionano e si scelgono da un pannello.",
     items: [
       {
         id: "widget-tile",
         title: "Griglia di widget",
         names: ["WidgetTile", "WidgetContent"],
-        description: "Ogni widget è un WidgetTile con dentro un WidgetContent. I dati arrivano da un unico oggetto ctx (utente, token, note…).",
+        description: "La griglia dei widget, come la schermata Home di un telefono.",
+        tips: ["Tieni premuto un widget per spostarlo o cambiargli misura.", "Ogni widget è un `WidgetTile` con dentro un `WidgetContent`. I dati arrivano tutti da un unico oggetto `ctx`."],
         stage: "start",
         preview: <WidgetsDemo />,
         code: `<div className="dw-grid-container">
@@ -1114,7 +1475,9 @@ export function Azioni() {
         id: "widget-customizer",
         title: "Personalizzazione",
         names: ["WidgetCustomizer"],
-        description: "Il pannello con i layout rapidi, l'elenco dei widget attivi e la galleria. Di solito sta in un Drawer accanto alla dashboard.",
+        deprecated: "Continua a funzionare, ma non viene più aggiornato: evitalo nei nuovi progetti.",
+        description: "Il pannello per scegliere quali widget mostrare.",
+        tips: ["Ha i layout pronti, l'elenco dei widget attivi e la galleria.", "Di solito si apre in un pannello laterale accanto alla dashboard."],
         preview: <CustomizerDemo />,
         code: `<Drawer open={editing}>
   <WidgetCustomizer
@@ -1132,7 +1495,8 @@ export function Azioni() {
         id: "widget-extra",
         title: "Icone e angoli",
         names: ["WidgetSquircle", "InvertedCornerFillet"],
-        description: "Le icone squircle colorate dei widget e l'angolo invertito in SVG.",
+        deprecated: "Continua a funzionare, ma non viene più aggiornato: evitalo nei nuovi progetti.",
+        description: "Le icone colorate dei widget e l'angolo arrotondato verso l'interno.",
         preview: (
           <>
             <WidgetSquircle id="security" size={40} />
@@ -1149,7 +1513,8 @@ export function Azioni() {
         id: "manutenzione",
         title: "Manutenzione",
         names: ["MaintenanceGuard"],
-        description: "Avvolge l'app e, se la manutenzione è attiva, mostra la schermata di manutenzione a chi non è amministratore. Usa le rotte di Next.js, per questo qui c'è solo il codice.",
+        description: "Quando la attivi, mostra una pagina di manutenzione a tutti tranne agli amministratori.",
+        tips: ["Usa le rotte di Next.js, per questo qui c'è solo il codice."],
         code: `// app/layout.tsx
 <MaintenanceGuard isMaintenance={inManutenzione} isAdmin={isAdmin} message={messaggio}>
   {children}
@@ -1216,27 +1581,21 @@ function App() {
     <>
       <header className="doc-top">
         <a className="doc-brand" href="../">
-          arc UI <small>@arcbaseorg/ui</small>
+          <img src="../assets/just-ui-icona.svg" alt="" width="26" height="26" />
+          <span>just UI</span>
+          <small>@justapps-it/ui</small>
         </a>
         <nav className="doc-top-links">
-          <a href="/" className="doc-hide-sm">ArcBase</a>
-          <a href="../" className="doc-hide-xs">arc UI</a>
-          <a href="https://github.com/arcbase-org/arc-ui" target="_blank" rel="noopener noreferrer">GitHub</a>
-          <a href="https://www.npmjs.com/package/@arcbaseorg/ui" target="_blank" rel="noopener noreferrer">npm</a>
-          <a className="doc-coffee" href="https://buymeacoffee.com/arcbase" target="_blank" rel="noopener noreferrer" aria-label="Offrici un caffè su Buy Me a Coffee">
-            <Coffee size={15} strokeWidth={2.2} aria-hidden="true" />
-            <span>Offrici un caffè</span>
-          </a>
+          <a href="../" className="doc-hide-xs">just UI</a>
+          <a href="https://github.com/justapps-it/justUi" target="_blank" rel="noopener noreferrer">GitHub</a>
         </nav>
       </header>
       <div className="doc-layout">
         <Sidebar_ />
         <main className="doc-main">
           <section className="doc-hero">
-            <h1>
-              <span>arc</span> UI
-            </h1>
-            <p>I componenti React di ArcBase: le finestre in vetro, i bottoni, le liste e i widget di login.ticly.it, pronti da installare. Open source con licenza AGPL-3.0.</p>
+            <h1>just UI</h1>
+            <p>I componenti React di just UI: le finestre in vetro, i bottoni, le liste e i widget di login.ticly.it, e i componenti per le app da telefono, pronti da installare. Open source con licenza AGPL-3.0.</p>
             <div className="doc-pills">
               <span className="doc-pill">React 19</span>
               <span className="doc-pill">Next.js 15+</span>
@@ -1246,21 +1605,21 @@ function App() {
             </div>
           </section>
           <section className="doc-dolomiti" aria-labelledby="dolomiti-title">
-            <img src="../../assets/arcui-card.png" alt="La scritta arc UI sulle Dolomiti al tramonto" />
+            <img src="../assets/dolomiti-hero.jpg" alt="Le Dolomiti, lo sfondo delle finestre di just UI" />
             <div className="doc-dolomiti-text">
               <span className="doc-dolomiti-pill">Aggiornamento Dolomiti · 0.1</span>
               <h2 id="dolomiti-title">Una boccata d'aria fresca</h2>
               <p>
-                Questo aggiornamento porta il nome delle Dolomiti, che fanno da sfondo alle finestre e alle anteprime di arc UI. Le abbiamo scelte perché arc UI vuole essere una boccata d'aria fresca per le interfacce, proprio come le Dolomiti.
+                Questo aggiornamento porta il nome delle Dolomiti, che fanno da sfondo alle finestre e alle anteprime di just UI. Le abbiamo scelte perché just UI vuole essere una boccata d'aria fresca per le interfacce, proprio come le Dolomiti.
               </p>
             </div>
           </section>
           {SECTIONS.map((s) => (
             <section key={s.id} className="doc-section" id={`sezione-${s.id}`}>
               <h2>{s.title}</h2>
-              <p>{s.intro}</p>
+              <p>{rich(s.intro)}</p>
               {s.items.map((item) => (
-                <Item key={item.id} item={item} />
+                <Item key={item.id} item={item} platforms={s.id !== "inizia"} />
               ))}
             </section>
           ))}

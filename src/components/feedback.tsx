@@ -32,8 +32,8 @@ const NOTICE_COLORS = {
 export type NoticeProps = ComponentProps<"div"> & { variant?: keyof typeof NOTICE_COLORS };
 
 /** Messaggio di esito dentro le sezioni della dashboard (successo o errore) */
-export function Notice({ variant = "success", style, ...props }: NoticeProps) {
-  return <div style={{ ...NOTICE_COLORS[variant], padding: "0.75rem 1rem", borderRadius: "10px", fontSize: "0.82rem", marginBottom: "1rem", ...style }} {...props} />;
+export function Notice({ variant = "success", style, className, ...props }: NoticeProps) {
+  return <div className={className ? `ju-surface ${className}` : "ju-surface"} style={{ ...NOTICE_COLORS[variant], padding: "0.75rem 1rem", borderRadius: "10px", fontSize: "0.82rem", marginBottom: "1rem", ...style }} {...props} />;
 }
 
 export interface StatusPillProps {
@@ -77,7 +77,7 @@ export interface HealthBarProps {
 /** Barra della salute dell'account: verde da 80, gialla da 50, rossa sotto */
 export function HealthBar({ value, label = "Salute dell'Account & Protezione Crittografica", icon: Icon = ShieldCheck, style }: HealthBarProps) {
   return (
-    <div style={{ marginTop: "1.25rem", padding: "0.85rem 1.25rem", borderRadius: "14px", background: "rgba(255, 255, 255, 0.03)", border: "1px solid rgba(255, 255, 255, 0.07)", display: "flex", flexDirection: "column", gap: "0.5rem", ...style }}>
+    <div className="ju-surface" style={{ marginTop: "1.25rem", padding: "0.85rem 1.25rem", borderRadius: "14px", background: "rgba(255, 255, 255, 0.03)", border: "1px solid rgba(255, 255, 255, 0.07)", display: "flex", flexDirection: "column", gap: "0.5rem", ...style }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: "0.82rem" }}>
         <div style={{ display: "flex", alignItems: "center", gap: "8px", color: "#eee", fontWeight: 600 }}>
           <Icon size={16} style={{ color: "#d4d4d8" }} />

@@ -63,7 +63,7 @@ export interface FeatureRowProps {
 /** Riga con icona, titolo e descrizione, es. "Passkey FIDO2 Native" */
 export function FeatureRow({ icon: Icon, title, description }: FeatureRowProps) {
   return (
-    <div style={{ display: "flex", alignItems: "center", gap: "12px", background: "rgba(255,255,255,0.03)", padding: "0.85rem 1.15rem", borderRadius: "16px", border: "1px solid rgba(255,255,255,0.07)" }}>
+    <div className="ju-surface" style={{ display: "flex", alignItems: "center", gap: "12px", background: "rgba(255,255,255,0.03)", padding: "0.85rem 1.15rem", borderRadius: "16px", border: "1px solid rgba(255,255,255,0.07)" }}>
       <div style={{ width: "36px", height: "36px", borderRadius: "10px", background: "rgba(255, 255, 255, 0.06)", border: "1px solid rgba(255, 255, 255, 0.1)", display: "flex", alignItems: "center", justifyContent: "center", color: "#eee", flexShrink: 0 }}>
         <Icon size={17} />
       </div>
@@ -93,6 +93,7 @@ export function AccountChip({ name, email, avatarSrc, onChange, changeLabel = "C
     <motion.div
       initial={{ opacity: 0, y: -6 }}
       animate={{ opacity: 1, y: 0 }}
+      className="ju-surface"
       style={{ display: "flex", alignItems: "center", gap: "0.85rem", background: "rgba(255,255,255,0.05)", padding: "0.85rem 1.25rem", borderRadius: "20px", border: "1px solid rgba(255,255,255,0.1)", marginBottom: "1.75rem" }}
     >
       <div style={{ width: "44px", height: "44px", borderRadius: "50%", background: "#111", overflow: "hidden", display: "flex", alignItems: "center", justifyContent: "center", border: "1.5px solid rgba(255,255,255,0.18)", flexShrink: 0, boxShadow: "0 0 12px rgba(0,0,0,0.5)" }}>
