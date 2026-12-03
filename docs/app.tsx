@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useState, type MouseEvent, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import {
-  ArrowRight, Bell, CreditCard, Download, ExternalLink, Globe, Key, KeyRound, Laptop, LayoutDashboard,
+  ArrowRight, Bell, Coffee, CreditCard, Download, ExternalLink, Globe, Key, KeyRound, Laptop, LayoutDashboard,
   LogOut, Mail, Moon, Music, Pencil, ShieldCheck, Sparkles, User, X, Zap,
 } from "lucide-react";
 import {
@@ -1588,6 +1588,10 @@ function App() {
         <nav className="doc-top-links">
           <a href="../" className="doc-hide-xs">just UI</a>
           <a href="https://github.com/justapps-it/justUi" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a className="doc-coffee" href="https://buymeacoffee.com/justproject" target="_blank" rel="noopener noreferrer" aria-label="Offrici un caffè su Buy Me a Coffee">
+            <Coffee size={15} strokeWidth={2.2} aria-hidden="true" />
+            <span>Offrici un caffè</span>
+          </a>
         </nav>
       </header>
       <div className="doc-layout">
