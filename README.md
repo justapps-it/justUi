@@ -4,7 +4,9 @@
 
 # just UI
 
-Componenti React in vetro per interfacce web: finestre e split window, sidebar con navigazione "corner game", bottoni connessi, liste a fisarmonica, avvisi, drawer e widget della dashboard in stile iOS.
+Componenti in vetro per interfacce web e app: finestre e split window, sidebar con navigazione "corner game", bottoni connessi, liste a fisarmonica, avvisi, drawer, widget della dashboard e componenti per il telefono (tab bar, liste con menu, calendari, barra dei messaggi).
+
+Gli stessi componenti esistono per tre piattaforme: React per il web, SwiftUI per iPhone e Jetpack Compose per Android (in anteprima).
 
 Un progetto open source di ArcBase, sostenuto da [ticly](https://www.ticly.it).
 
@@ -18,8 +20,21 @@ Non solo React: [ArcScript](https://github.com/arcbase-org/ArcScript) è il ling
 
 ## Installazione
 
+Da GitHub, senza configurare nulla:
+
 ```bash
 npm install github:justapps-it/justUi
+```
+
+Oppure da GitHub Packages: aggiungi al `.npmrc` del progetto il registro dello scope e un token GitHub con il permesso `read:packages`.
+
+```ini
+@justapps-it:registry=https://npm.pkg.github.com
+//npm.pkg.github.com/:_authToken=${GITHUB_TOKEN}
+```
+
+```bash
+npm install @justapps-it/ui
 ```
 
 Richiede React 19 e Next.js 15 o successivo. Non serve Tailwind.
@@ -122,11 +137,40 @@ const panel = useSidePanel<Servizio>()
 </AppWindow>
 ```
 
+**Telefono** — `MobileScreen`, `AppBar`, `TabBar` (schede, ricerca, selezione, attività in corso, modifica e passi), `SettingRow`, `SkeletonList`, `Fab`, `MessageBar`, `UndoToast`, `SlideConfirm`, `CalendarHeader`, `MonthGrid`, `RangeCalendar`, `WeekRows`, e `toast()` con `Toaster`. Valgono anche nei siti: non esistono versioni mobile a parte di `List` o dei bottoni.
+
+```tsx
+<MobileScreen
+  header={<AppBar title="Home" />}
+  footer={<TabBar tabs={schede} value={pagina} onChange={setPagina} />}
+>
+  <List>…</List>
+</MobileScreen>
+```
+
 **Widget della dashboard** — `WidgetTile`, `WidgetContent`, `WidgetCustomizer`, `WidgetSquircle`, `InvertedCornerFillet`, `MaintenanceGuard`.
 
 **Dati e utilità** — `WALLPAPER_PRESETS`, `getWallpaperStyle`, `DEFAULT_DASHBOARD_WIDGETS`, `PLANS`, `AI_MODELS`, `hasTierAccess`, `GLASS_BLUR`.
 
 Tutti i componenti sono in TypeScript: l'editor mostra props e descrizioni.
+
+## iPhone (SwiftUI)
+
+Il pacchetto Swift `JustUI` è nella radice del repository, per iOS 18 o successivo. In Xcode: **File › Add Package Dependencies…** e incolla `https://github.com/justapps-it/justUi`.
+
+```swift
+import JustUI
+
+JustScreen { scrolled in
+    JustAppBar("Home", framed: scrolled)
+} content: {
+    JustList { … }
+} footer: {
+    JustTabBar(schede, selection: $pagina)
+}
+```
+
+**Componenti** — `JustScreen`, `JustAppBar`, `JustTabBar` con `JustTab`, `JustList` e `JustRow`, `JustSettingRow`, `JustSkeletonList`, `JustFab`, `JustMessageBar`, `JustUndoToast`, `JustSlideConfirm`, `JustCalendarHeader`, `JustMonthGrid`, `JustRangeCalendar`, `JustWeekRows`.
 
 ## Android (Jetpack Compose)
 
