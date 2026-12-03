@@ -10,7 +10,7 @@ Gli stessi componenti esistono per tre piattaforme: React per il web, SwiftUI pe
 
 Un progetto open source di ArcBase, sostenuto da [ticly](https://www.ticly.it).
 
-<a href="https://buymeacoffee.com/arcbase"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Offrici un caffè su Buy Me a Coffee" height="48"></a>
+<a href="https://buymeacoffee.com/justproject"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Offrici un caffè su Buy Me a Coffee" height="48"></a>
 
 > **Aggiornamento Dolomiti (0.1).** Le Dolomiti fanno da sfondo alle finestre e alle anteprime: le abbiamo scelte perché just UI vuole essere una boccata d'aria fresca per le interfacce, proprio come le Dolomiti.
 
@@ -254,7 +254,7 @@ La build genera `dist/` con il codice ESM, i tipi e `styles.css`. La documentazi
 
 ## Sostieni il progetto
 
-just UI è gratuito e open source. Se ti è utile, [offrici un caffè su Buy Me a Coffee](https://buymeacoffee.com/arcbase): ci aiuta a continuare a svilupparlo.
+just UI è gratuito e open source. Se ti è utile, [offrici un caffè su Buy Me a Coffee](https://buymeacoffee.com/justproject): ci aiuta a continuare a svilupparlo.
 
 ## Licenza
 
