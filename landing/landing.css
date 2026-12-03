@@ -167,6 +167,43 @@ body {
   gap: 8px;
 }
 
+/* Buy Me a Coffee: il giallo del marchio */
+.lp-nav-coffee {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 40px;
+  padding: 0 16px 0 14px;
+  border-radius: 999px;
+  background: #ffdd00;
+  color: #0f0d14;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: transform 0.2s ease, filter 0.2s ease, box-shadow 0.2s ease;
+}
+
+.lp-nav-coffee:hover {
+  color: #0f0d14;
+  filter: brightness(1.06);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+}
+
+@media (max-width: 860px) {
+  .lp-nav-coffee {
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .lp-nav-coffee span {
+    display: none;
+  }
+}
+
 /* GitHub (tondo) e Documentazione */
 .lp-nav-round,
 .lp-nav .lp-nav-cta {

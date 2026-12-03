@@ -45,6 +45,7 @@ import {
   Search,
   ShieldCheck,
   Smartphone,
+  Coffee,
   Terminal,
   TextCursorInput,
   User,
@@ -127,6 +128,7 @@ import {
 
 const DOCS = "docs/";
 const GITHUB = "https://github.com/justapps-it/justUi";
+const COFFEE = "https://buymeacoffee.com/justproject";
 const LICENSE = "https://github.com/justapps-it/justUi/blob/main/LICENSE";
 const EXTERNAL = { target: "_blank", rel: "noopener noreferrer" } as const;
 const ASSETS = "assets/";
@@ -423,6 +425,10 @@ function TopBar() {
           ))}
         </nav>
         <div className="lp-nav-actions">
+          <a className="lp-nav-coffee" href={COFFEE} {...EXTERNAL} aria-label="Offrici un caffè su Buy Me a Coffee">
+            <Coffee size={16} strokeWidth={2.2} aria-hidden="true" />
+            <span>Offrici un caffè</span>
+          </a>
           <a className="lp-nav-round" href={GITHUB} {...EXTERNAL} aria-label="just UI su GitHub">
             <GitHubMark />
           </a>

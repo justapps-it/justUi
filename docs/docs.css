@@ -755,6 +755,37 @@ body {
   }
 }
 
+/* Buy Me a Coffee: il giallo del marchio */
+.doc-top-links .doc-coffee {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 13px 6px 11px;
+  border-radius: 999px;
+  background: #ffdd00;
+  color: #0f0d14;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+.doc-top-links .doc-coffee:hover {
+  color: #0f0d14;
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}
+
+@media (max-width: 370px) {
+  .doc-top-links .doc-coffee {
+    padding: 7px;
+  }
+
+  .doc-top-links .doc-coffee span {
+    display: none;
+  }
+}
+
 /* Telefono: spazio per il bottone del caffè nella barra */
 @media (max-width: 560px) {
   .doc-top {
