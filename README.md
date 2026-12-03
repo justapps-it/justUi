@@ -8,7 +8,7 @@ Componenti in vetro per interfacce web e app: finestre e split window, sidebar c
 
 Gli stessi componenti esistono per tre piattaforme: React per il web, SwiftUI per iPhone e Jetpack Compose per Android (in anteprima).
 
-Un progetto open source di ArcBase, sostenuto da [ticly](https://www.ticly.it).
+Un progetto open source sostenuto da [ticly](https://www.ticly.it).
 
 <a href="https://buymeacoffee.com/justproject"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Offrici un caffè su Buy Me a Coffee" height="48"></a>
 
@@ -47,10 +47,6 @@ Sul telefono, con gli stessi componenti per web, SwiftUI e Jetpack Compose:
 <img src="https://raw.githubusercontent.com/justapps-it/justUi/main/docs/readme/lista-azioni.jpg" alt="Lista di attività con righe barrate e frecce" width="100%">
 
 La documentazione con tutti i componenti dal vivo è su [justapps-it/uisite](https://github.com/justapps-it/uisite).
-
-## ArcScript per just UI
-
-Non solo React: [ArcScript](https://github.com/arcbase-org/ArcScript) è il linguaggio che usa gli stessi componenti (`button`, `group`, `card`, `split`, `item`, `panel`, `search`, `pill`) per creare app native per Windows, macOS e Linux.
 
 ## Installazione
 
