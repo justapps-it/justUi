@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://raw.githubusercontent.com/justapps-it/justUi/main/docs/arcui-banner.jpg" alt="La scritta just UI sulle Dolomiti al tramonto" width="100%">
+  <img src="https://raw.githubusercontent.com/justapps-it/justUi/main/docs/readme/banner.jpg" alt="Il logo di just UI sulle Dolomiti al tramonto" width="100%">
 </p>
 
 # just UI
@@ -13,6 +13,40 @@ Un progetto open source di ArcBase, sostenuto da [ticly](https://www.ticly.it).
 <a href="https://buymeacoffee.com/arcbase"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Offrici un caffè su Buy Me a Coffee" height="48"></a>
 
 > **Aggiornamento Dolomiti (0.1).** Le Dolomiti fanno da sfondo alle finestre e alle anteprime: le abbiamo scelte perché just UI vuole essere una boccata d'aria fresca per le interfacce, proprio come le Dolomiti.
+
+## Come appare
+
+<img src="https://raw.githubusercontent.com/justapps-it/justUi/main/docs/readme/split-window.jpg" alt="SplitWindow: pagina di accesso in vetro con i vantaggi a sinistra e il modulo a destra" width="100%">
+
+<table>
+  <tr>
+    <td width="50%"><img src="https://raw.githubusercontent.com/justapps-it/justUi/main/docs/readme/finestra-app.jpg" alt="AppWindow con la sidebar e le liste a fisarmonica"></td>
+    <td width="50%"><img src="https://raw.githubusercontent.com/justapps-it/justUi/main/docs/readme/widget-tile.jpg" alt="Widget della dashboard: profilo, sicurezza, token e note"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub><code>AppWindow</code>, <code>Sidebar</code>, <code>List</code> a fisarmonica</sub></td>
+    <td align="center"><sub><code>WidgetTile</code> della dashboard</sub></td>
+  </tr>
+</table>
+
+Sul telefono, con gli stessi componenti per web, SwiftUI e Jetpack Compose:
+
+<table>
+  <tr>
+    <td width="33%"><img src="https://raw.githubusercontent.com/justapps-it/justUi/main/docs/readme/mobile-app-bar.jpg" alt="AppBar: titolo grande, barra compatta e barra con il tasto indietro"></td>
+    <td width="33%"><img src="https://raw.githubusercontent.com/justapps-it/justUi/main/docs/readme/mobile-tab-bar.jpg" alt="TabBar con badge, punto e cerchio della ricerca"></td>
+    <td width="33%"><img src="https://raw.githubusercontent.com/justapps-it/justUi/main/docs/readme/mobile-calendario-mese.jpg" alt="Calendario del mese con i segni degli impegni"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub><code>AppBar</code></sub></td>
+    <td align="center"><sub><code>TabBar</code></sub></td>
+    <td align="center"><sub><code>MonthGrid</code></sub></td>
+  </tr>
+</table>
+
+<img src="https://raw.githubusercontent.com/justapps-it/justUi/main/docs/readme/lista-azioni.jpg" alt="Lista di attività con righe barrate e frecce" width="100%">
+
+La documentazione con tutti i componenti dal vivo è su [justapps-it/uisite](https://github.com/justapps-it/uisite).
 
 ## ArcScript per just UI
 
